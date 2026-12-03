@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 * {
@@ -19,7 +19,11 @@
 html,
 body {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
+  background-color: #FAF7F2;
+  color: #0f172a;
+  scroll-behavior: smooth;
+  font-weight: 400;
 }
 
 #root {
@@ -29,19 +33,419 @@ body {
 }
 
 @layer base {
-  input {
-    @apply w-full px-4 py-2 border rounded-lg bg-slate-900 text-white border-slate-700 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 transition;
+  h1, h2, h3, h4 {
+    letter-spacing: -0.025em;
+  }
+
+  input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    @apply w-full px-4 py-3 border rounded-2xl bg-white text-slate-800 font-normal border-orange-200/80 placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15 transition duration-200;
   }
 
   button {
-    @apply transition duration-200 ease-in-out;
-  }
-
-  button:hover:not(:disabled) {
-    @apply transform hover:scale-105;
+    @apply transition duration-200 ease-out;
   }
 
   button:disabled {
     @apply opacity-50 cursor-not-allowed;
   }
+}
+
+/* ==========================================================================
+   PREMIUM INNER-CARD WARM ORANGE SURFACE SYSTEM (NO RAINBOW/TOP BORDERS)
+   ========================================================================== */
+.saas-inner-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(251, 146, 60, 0.22);
+  background: linear-gradient(145deg, #ffffff 0%, #fffaf5 52%, #ffedd5 100%);
+  box-shadow:
+    0 12px 32px -14px rgba(15, 23, 42, 0.06),
+    0 4px 12px -4px rgba(234, 88, 12, 0.04),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+  transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.saas-inner-card::before {
+  content: "";
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  width: 200px;
+  height: 200px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(249, 115, 22, 0.18) 0%,
+    rgba(251, 191, 36, 0.07) 52%,
+    transparent 74%
+  );
+  transition: all 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.saas-inner-card::after {
+  content: "";
+  position: absolute;
+  bottom: -55px;
+  left: -35px;
+  width: 220px;
+  height: 170px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(251, 146, 60, 0.14) 0%,
+    transparent 70%
+  );
+  opacity: 0.45;
+  transition: all 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.saas-inner-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(249, 115, 22, 0.42);
+  background: linear-gradient(145deg, #ffffff 0%, #fff4e6 45%, #fed7aa 100%);
+  box-shadow:
+    0 22px 44px -18px rgba(234, 88, 12, 0.18),
+    0 10px 20px -10px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 0 #ffffff;
+}
+
+.saas-inner-card:hover::before {
+  transform: scale(1.32);
+  background: radial-gradient(
+    circle,
+    rgba(249, 115, 22, 0.28) 0%,
+    rgba(251, 191, 36, 0.12) 55%,
+    transparent 76%
+  );
+}
+
+.saas-inner-card:hover::after {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+/* Featured Warm Interior Card */
+.saas-inner-card-featured {
+  border-color: rgba(249, 115, 22, 0.38);
+  background: linear-gradient(140deg, #fff7ed 0%, #ffedd5 52%, #fed7aa 100%);
+}
+
+.saas-inner-card-featured:hover {
+  border-color: rgba(234, 88, 12, 0.55);
+  background: linear-gradient(140deg, #fff3e0 0%, #fed7aa 48%, #fdba74 100%);
+}
+
+/* Static Warm Surface Container */
+.saas-warm-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid rgba(251, 146, 60, 0.24);
+  background: linear-gradient(145deg, #ffffff 0%, #fffaf5 58%, #ffedd5 100%);
+  box-shadow:
+    0 18px 45px -20px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+}
+
+.saas-warm-panel::before {
+  content: "";
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 280px;
+  height: 280px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(249, 115, 22, 0.15) 0%,
+    rgba(251, 191, 36, 0.05) 55%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+/* Dark Command Panel with Warm Inner Glow */
+.saas-dark-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid rgba(251, 146, 60, 0.22);
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 62%, #431407 100%);
+  box-shadow: 0 24px 55px -20px rgba(15, 23, 42, 0.42);
+}
+
+/* Micro-interactions inside cards */
+.icon-badge,
+.card-arrow,
+.inner-action-box,
+.inner-action-box-active {
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.saas-inner-card:hover .icon-badge {
+  transform: scale(1.07) translateY(-2px);
+  box-shadow: 0 12px 24px -6px rgba(234, 88, 12, 0.32);
+}
+
+.saas-inner-card:hover .card-arrow {
+  transform: translateX(5px);
+}
+
+.saas-inner-card:hover .inner-action-box {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(249, 115, 22, 0.42);
+  color: #9a3412;
+}
+
+.saas-inner-card:hover .inner-action-box-active {
+  background: linear-gradient(90deg, #ea580c 0%, #d97706 100%);
+  border-color: #c2410c;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -6px rgba(234, 88, 12, 0.45);
+}
+
+/* Shimmer CTA Button */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.26),
+    transparent
+  );
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  animation: shimmerSweep 0.75s ease-out;
+}
+
+/* Tabular Monospace Numbers — Clean Medium/Semibold Weight */
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+
+/* ==========================================================================
+   PROFIT REPORT — MICRO ANIMATIONS
+   ========================================================================== */
+@keyframes reportRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reportBarGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes reportFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reportGauge {
+  from { stroke-dashoffset: 289; }
+}
+
+.report-rise {
+  animation: reportRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.report-bar {
+  transform-origin: left center;
+  animation: reportBarGrow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.report-fade {
+  animation: reportFade 0.35s ease-out both;
+}
+
+.report-gauge {
+  animation: reportGauge 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-rise,
+  .report-bar,
+  .report-fade,
+  .report-gauge {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   PRINT — clean A4 executive report
+   ========================================================================== */
+@media print {
+  @page { size: A4; margin: 12mm; }
+
+  html, body { background: #ffffff !important; }
+
+  header,
+  footer,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .report-root > * { break-inside: avoid; }
+
+  .saas-warm-panel,
+  .saas-inner-card {
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .report-bar,
+  .report-rise,
+  .report-fade { animation: none !important; }
+}
+
+/* ==========================================================================
+   CINEMATIC 3-SECOND BRAND SPLASH SCREEN ANIMATIONS
+   ========================================================================== */
+@keyframes splashEmblemEntry {
+  0% {
+    opacity: 0;
+    transform: scale(0.42) translateY(28px) rotate(-12deg);
+    filter: blur(12px) drop-shadow(0 4px 8px rgba(234, 88, 12, 0));
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-4px) rotate(2deg);
+    filter: blur(0px) drop-shadow(0 24px 38px rgba(234, 88, 12, 0.28));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0px) rotate(0deg);
+    filter: blur(0px) drop-shadow(0 18px 30px rgba(234, 88, 12, 0.22));
+  }
+}
+
+@keyframes splashTextEntry {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes splashOrbitRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes splashOrbitReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes splashPulseHalo {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(0.82);
+    opacity: 0.75;
+  }
+}
+
+@keyframes splashShineSweep {
+  0% {
+    transform: translateX(-140%) skewX(-25deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-25deg);
+  }
+}
+
+@keyframes splashProgressFill {
+  0% {
+    width: 0%;
+  }
+  35% {
+    width: 48%;
+  }
+  75% {
+    width: 86%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.splash-emblem-anim {
+  animation: splashEmblemEntry 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.splash-text-anim {
+  opacity: 0;
+  animation: splashTextEntry 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards;
+}
+
+.splash-meta-anim {
+  opacity: 0;
+  animation: splashTextEntry 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
+}
+
+.splash-orbit-cw {
+  animation: splashOrbitRotate 12s linear infinite;
+}
+
+.splash-orbit-ccw {
+  animation: splashOrbitReverse 16s linear infinite;
+}
+
+.splash-halo-pulse {
+  animation: splashPulseHalo 2.4s ease-in-out infinite;
+}
+
+.splash-shine-bar {
+  animation: splashShineSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) 0.75s forwards;
+}
+
+.splash-progress-bar {
+  animation: splashProgressFill 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

@@ -1,137 +1,251 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+﻿import { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { login, setToken, checkHealth } from "../api/auth";
+import Navbar from "../components/Navbar";
+import {
+  ShieldCheckIcon,
+  CheckCircleIcon,
+  ArrowRightIcon,
+  LockIcon,
+} from "../components/Icons";
 
 const Login = () => {
-    const [formData, setFormData] = useState({ email: "", password: "" });
-    const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [healthStatus, setHealthStatus] = useState(null);
-    const navigate = useNavigate();
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [error, setError] = useState(
+    location.search?.includes("expired=true")
+      ? "Your session has expired or is invalid. Please sign in again."
+      : ""
+  );
+  const [loading, setLoading] = useState(false);
+  const [healthStatus, setHealthStatus] = useState(null);
 
-    // Check backend health on component mount
-    useEffect(() => {
-        const testConnection = async () => {
-            try {
-                const health = await checkHealth();
-                setHealthStatus({ status: "connected", data: health });
-                console.log("✅ Backend is reachable:", health);
-            } catch (err) {
-                setHealthStatus({ status: "error", message: err.message });
-                console.error("❌ Backend connection failed:", err);
-            }
-        };
-        testConnection();
-    }, []);
-
-    const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+  useEffect(() => {
+    const testConnection = async () => {
+      try {
+        const health = await checkHealth();
+        setHealthStatus({ status: "connected", data: health });
+      } catch (err) {
+        setHealthStatus({ status: "error", message: err.message });
+      }
     };
+    testConnection();
+  }, []);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError("");
-        setLoading(true);
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
-        try {
-            console.log("🔐 Attempting login...");
-            const response = await login(formData);
-            console.log("✅ Login successful:", response);
-            
-            setToken(response.token);
-            localStorage.setItem("userEmail", formData.email);
-            navigate("/");
-        } catch (err) {
-            console.error("❌ Login failed:", err);
-            setError(err.response?.data?.message || err.message || "Login failed. Please try again.");
-        } finally {
-            setLoading(false);
-        }
-    };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-900">
-            <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
-                <h2 className="text-3xl font-bold text-blue-400 mb-6 text-center">
-                    Welcome Back
-                </h2>
-                
-                {/* Backend Connection Status */}
-                <div className="mb-4 p-3 rounded text-sm">
-                    {healthStatus === null && (
-                        <div className="text-yellow-400">🔄 Checking backend connection...</div>
-                    )}
-                    {healthStatus?.status === "connected" && (
-                        <div className="text-green-400">✅ Backend connected</div>
-                    )}
-                    {healthStatus?.status === "error" && (
-                        <div className="text-red-400">
-                            ❌ Cannot connect to backend
-                            <div className="text-xs mt-1">{healthStatus.message}</div>
-                        </div>
-                    )}
+    try {
+      const response = await login(formData);
+      const token =
+        response.token ||
+        response.accessToken ||
+        response.data?.token ||
+        response.data?.accessToken;
+      if (!token) {
+        throw new Error(
+          "Login succeeded but token was not found in the response."
+        );
+      }
+      setToken(token);
+      localStorage.setItem("userEmail", formData.email);
+      const from = location.state?.from;
+      const redirectTo = from
+        ? `${from.pathname}${from.search || ""}`
+        : "/dashboard";
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Login failed. Please check your credentials."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F2]">
+      <Navbar />
+      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid overflow-hidden rounded-[2rem] border border-orange-200/90 bg-white shadow-2xl shadow-orange-950/10 lg:grid-cols-[0.95fr_1.05fr]">
+          {/* Left Warm Amber SaaS Showcase Panel (No Harsh Black) */}
+          <div className="relative overflow-hidden border-b border-orange-200/80 bg-gradient-to-br from-[#FFF7ED] via-[#FFEDD5]/85 to-[#FED7AA]/60 p-8 sm:p-12 lg:border-b-0 lg:border-r flex flex-col justify-between">
+            {/* Soft inner ambient lights */}
+            <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-orange-400/20 blur-2xl"></div>
+            <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-amber-400/20 blur-2xl"></div>
+
+            <div className="relative z-10">
+              <span className="inline-flex items-center gap-2 rounded-full border border-orange-300/90 bg-white/95 px-3.5 py-1 text-xs font-medium tracking-wide text-orange-900 shadow-xs">
+                <ShieldCheckIcon className="w-4 h-4 text-orange-600" />
+                Secure Seller Access
+              </span>
+              <h1 className="mt-5 text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-slate-900">
+                Welcome back to{" "}
+                <span className="bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 bg-clip-text text-transparent">
+                  Ecom Analytics
+                </span>.
+              </h1>
+              <p className="mt-4 text-sm sm:text-base font-normal leading-relaxed text-slate-600">
+                Sign in to unlock your Amazon settlement audits, SKU unit cost catalog, and real-time profit calculator.
+              </p>
+
+              <div className="mt-8 space-y-3">
+                <div className="flex items-center gap-3 rounded-2xl border border-orange-200/70 bg-white/80 px-4 py-3 shadow-xs">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+                    <CheckCircleIcon className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-medium text-slate-800">
+                    Automated Order &amp; Settlement CSV Reconciliation
+                  </span>
                 </div>
-
-                <p className="text-gray-400 text-center mb-6">
-                    Sign in to your account
-                </p>
-
-                {error && (
-                    <div className="bg-red-900 border border-red-700 text-red-200 px-4 py-3 rounded mb-4">
-                        {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-gray-300 mb-2">Email Address</label>
-                        <input
-                            type="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            className="w-full px-4 py-2 bg-gray-700 text-white border border-gray-600 rounded focus:outline-none focus:border-blue-500"
-                            placeholder="you@example.com"
-                            required
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-gray-300 mb-2">Password</label>
-                        <input
-                            type="password"
-                            name="password"
-                            value={formData.password}
-                            onChange={handleChange}
-                            className="w-full px-4 py-2 bg-gray-700 text-white border border-gray-600 rounded focus:outline-none focus:border-blue-500"
-                            placeholder="••••••••"
-                            required
-                        />
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading || healthStatus?.status === "error"}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed transition"
-                    >
-                        {loading ? "Signing In..." : "Sign In"}
-                    </button>
-                </form>
-
-                <p className="text-gray-400 text-center mt-6">
-                    Don't have an account?{" "}
-                    <a href="/register" className="text-blue-400 hover:underline">
-                        Sign Up
-                    </a>
-                </p>
-
-                {/* Debug Info */}
-                <div className="mt-4 p-2 bg-gray-700 rounded text-xs text-gray-400">
-                    <div>API: {import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"}</div>
+                <div className="flex items-center gap-3 rounded-2xl border border-orange-200/70 bg-white/80 px-4 py-3 shadow-xs">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+                    <CheckCircleIcon className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-medium text-slate-800">
+                    SKU-wise Net Margin &amp; Return Loss Tracking
+                  </span>
                 </div>
+              </div>
             </div>
+
+            {/* Live Backend Status Pill */}
+            <div className="relative z-10 mt-10 rounded-2xl border border-orange-200/90 bg-white/90 p-4 text-xs font-medium shadow-xs">
+              {healthStatus === null && (
+                <div className="flex items-center gap-2 text-slate-600">
+                  <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping"></span>
+                  <span>Checking backend server connectionâ€¦</span>
+                </div>
+              )}
+              {healthStatus?.status === "connected" && (
+                <div className="flex items-center justify-between text-emerald-800">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                    Backend Server Online (Port 8080)
+                  </span>
+                  <span className="font-mono-num text-[11px] font-medium text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">
+                    JWT Ready
+                  </span>
+                </div>
+              )}
+              {healthStatus?.status === "error" && (
+                <div className="flex items-center gap-2 text-amber-800">
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+                  <span>Backend offline â€” check port 8080</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Warm Form Container */}
+          <div className="bg-gradient-to-br from-white via-[#FFF9F3] to-[#FFEDD5]/40 p-8 sm:p-12">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">
+                  Seller Sign In
+                </h2>
+                <p className="mt-1.5 text-sm font-normal text-slate-600">
+                  Enter your account credentials to continue to your workspace.
+                </p>
+              </div>
+              <div className="hidden sm:flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
+                <LockIcon className="w-5 h-5" />
+              </div>
+            </div>
+
+            {error && (
+              <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm font-medium text-red-700">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  placeholder="seller@ecomanalytics.com"
+                  className="w-full rounded-2xl border border-orange-200/90 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none focus:border-orange-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  className="w-full rounded-2xl border border-orange-200/90 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none focus:border-orange-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-shimmer w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:from-orange-600 hover:to-amber-600 disabled:opacity-60"
+              >
+                <span>{loading ? "Signing inâ€¦" : "Sign In to Workspace"}</span>
+                <ArrowRightIcon className="w-4 h-4" />
+              </button>
+            </form>
+
+            {/* Quick Demo Fill Helper */}
+            <div className="mt-6 rounded-2xl border border-orange-200/80 bg-white/90 p-3.5 flex items-center justify-between gap-2 text-xs shadow-xs">
+              <div>
+                <span className="font-medium text-slate-800">Demo Account: </span>
+                <span className="font-mono-num text-slate-600">
+                  demo@ritman.com / password123
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setFormData({
+                    email: "demo@ritman.com",
+                    password: "password123",
+                  })
+                }
+                className="rounded-lg bg-orange-100 px-2.5 py-1 font-medium text-orange-800 hover:bg-orange-200"
+              >
+                Auto-Fill
+              </button>
+            </div>
+
+            <p className="mt-6 text-xs sm:text-sm font-normal text-slate-600">
+              New to Ecom Analytics?{" "}
+              <Link
+                to="/register"
+                className="font-semibold text-orange-600 hover:text-orange-700"
+              >
+                Create a free seller account â†’
+              </Link>
+            </p>
+          </div>
         </div>
-    );
+      </main>
+    </div>
+  );
 };
 
 export default Login;
+

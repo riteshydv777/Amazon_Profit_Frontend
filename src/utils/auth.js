@@ -3,11 +3,15 @@ export const setToken = (token) => {
 };
 
 export const getToken = () => {
-  return localStorage.getItem("token");
+  const token = localStorage.getItem("token");
+  if (!token || token === "undefined" || token === "null") {
+    return null;
+  }
+  return token;
 };
 
 export const isLoggedIn = () => {
-  return !!localStorage.getItem("token");
+  return !!getToken();
 };
 
 export const logout = () => {

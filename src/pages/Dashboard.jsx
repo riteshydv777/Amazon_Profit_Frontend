@@ -1,65 +1,118 @@
-import React, { useEffect, useState } from "react";
-import { getToken } from "../utils/auth";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { getToken, logout } from "../utils/auth";
 import axios from "axios";
 import DetailedProfitReport from "./DetailedProfitReport";
+import DashboardNavbar from "../components/DashboardNavbar";
+import ComingSoonModal from "../components/ComingSoonModal";
+import {
+  ChartBarIcon,
+  CalculatorIcon,
+  CubeSkuIcon,
+  TrendUpIcon,
+  WalletFeeIcon,
+  ReturnBoxIcon,
+  ShieldCheckIcon,
+  DocumentCsvIcon,
+  CloudUploadIcon,
+  BoltIcon,
+  ArrowRightIcon,
+  ArrowLeftIcon,
+  CheckCircleIcon,
+  ClockIcon,
+} from "../components/Icons";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : "http://localhost:8080");
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
 export default function Dashboard() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [step, setStep] = useState(0);
-  const [userName, setUserName] = useState("");
+  const [selectedTool, setSelectedTool] = useState(null);
+  const [comingSoonTool, setComingSoonTool] = useState(null);
+  const [userName, setUserName] = useState("Seller");
   const [orderFile, setOrderFile] = useState(null);
   const [orderSummary, setOrderSummary] = useState(null);
   const [paymentFile, setPaymentFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [skus, setSkus] = useState([]);
+  const [skuMetadata, setSkuMetadata] = useState([]);
   const [skuCosts, setSkuCosts] = useState({});
+  const [bulkCost, setBulkCost] = useState("");
   const [reportData, setReportData] = useState(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
     const email = localStorage.getItem("userEmail");
-    if (email) {
-      setUserName(email.split("@")[0]);
-    }
+    if (email) setUserName(email.split("@")[0]);
   }, []);
 
-  const formatCurrency = (value) => {
-    return new Intl.NumberFormat("en-IN", {
+  // Synchronize header navigation clicks, query params, and browser back/forward buttons
+  useEffect(() => {
+    const tool = searchParams.get("tool");
+    if (location.state?.resetWorkspace || !tool) {
+      setSelectedTool(null);
+      setStep(0);
+      setMessage("");
+    } else if (tool === "profit-analysis") {
+      setSelectedTool("profit-analysis");
+      if (location.state?.openProfitAnalysis) {
+        setStep(0);
+        setMessage("");
+      }
+    }
+  }, [location.key, searchParams, location.state]);
+
+  const formatCurrency = (v) =>
+    new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
       minimumFractionDigits: 2,
-    }).format(value || 0);
+    }).format(v || 0);
+
+  // ================= NAVIGATION HELPERS =================
+
+  const openProfitAnalysis = (initialStep = 0) => {
+    setSelectedTool("profit-analysis");
+    setStep(initialStep);
+    setMessage("");
+    setSearchParams({ tool: "profit-analysis" });
   };
 
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
+  const backToWorkspace = () => {
+    setSelectedTool(null);
+    setStep(0);
+    setMessage("");
+    setSearchParams({});
   };
+
+  // ================= API LOGIC =================
 
   const handleOrderUpload = async () => {
     if (!orderFile) return;
     setLoading(true);
     setMessage("");
     try {
-      const formData = new FormData();
-      formData.append("file", orderFile);
-      const response = await axios.post(`${API_BASE}/api/upload/orders`, formData, {
+      const fd = new FormData();
+      fd.append("file", orderFile);
+
+      const res = await axios.post(`${API_BASE}/api/upload/orders`, fd, {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
-      
-      if (response.data?.success && response.data?.data) {
-        setOrderSummary(response.data.data);
-      }
-      
+
+      if (res.data?.data) setOrderSummary(res.data.data);
       setStep(2);
     } catch (err) {
-      console.error("Order upload error:", err);
-      setMessage(err.response?.data?.message || "Failed to upload order sheet");
+      if (err.response?.status === 401) {
+        logout();
+        navigate("/login?expired=true");
+        return;
+      }
+      setMessage(
+        err.response?.data?.message ||
+          "Order upload failed. Please check your file format."
+      );
     } finally {
       setLoading(false);
     }
@@ -69,61 +122,74 @@ export default function Dashboard() {
     if (!paymentFile) return;
     setLoading(true);
     setMessage("");
-    try {
-      const formData = new FormData();
-      formData.append("file", paymentFile);
-      await axios.post(`${API_BASE}/api/upload/settlement`, formData, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      
-      // Fetch unique SKUs
-      const skuResponse = await axios.get(`${API_BASE}/api/sku`, {
-        headers: { Authorization: `Bearer ${getToken()}` },
-      });
-      console.log("📦 SKU Response:", skuResponse.data);
-      
-      const skuList = Array.isArray(skuResponse.data) ? skuResponse.data : (skuResponse.data?.data || []);
 
-      // Fetch existing SKU costs
-      let existingCosts = {};
+    try {
+      const fd = new FormData();
+      fd.append("file", paymentFile);
+
+      await axios.post(`${API_BASE}/api/upload/settlement`, fd, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+
+      const skuRes = await axios.get(`${API_BASE}/api/sku`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+
+      const list = Array.isArray(skuRes.data)
+        ? skuRes.data
+        : skuRes.data?.data || [];
+      const unique = [
+        ...new Set(
+          list
+            .filter((s) => s && typeof s === "string" && s.trim().length > 0)
+            .map((s) => s.trim().toUpperCase())
+        ),
+      ].sort();
+      setSkus(unique);
+
+      // Fetch rich SKU metadata (product title, ASIN, order count)
       try {
-        const costResponse = await axios.get(`${API_BASE}/api/sku-cost`, {
+        const metaRes = await axios.get(`${API_BASE}/api/sku/metadata`, {
           headers: { Authorization: `Bearer ${getToken()}` },
         });
-        console.log("💰 SKU Cost Response:", costResponse.data);
-        const savedCosts = costResponse.data || [];
-        if (Array.isArray(savedCosts)) {
-          savedCosts.forEach(c => {
-            if (c.sku) existingCosts[c.sku] = c.costPrice;
-          });
+        if (Array.isArray(metaRes.data)) {
+          setSkuMetadata(metaRes.data);
         }
-      } catch (err) {
-        console.warn("Could not fetch existing SKU costs:", err);
+      } catch {
+        // Fallback gracefully
       }
 
-      if (Array.isArray(skuList) && skuList.length > 0) {
-        const uniqueSkusSet = new Set(
-          skuList
-            .filter(s => s && typeof s === 'string' && s.trim().length > 0)
-            .map(s => s.trim().toUpperCase())
-        );
-        const uniqueSkus = Array.from(uniqueSkusSet).sort();
-        console.log("🔍 Deduplicated SKUs:", uniqueSkus);
-        setSkus(uniqueSkus);
-        
-        const initialCosts = {};
-        uniqueSkus.forEach(sku => {
-          initialCosts[sku] = existingCosts[sku] || "";
+      let savedMap = {};
+      try {
+        const costRes = await axios.get(`${API_BASE}/api/sku-cost`, {
+          headers: { Authorization: `Bearer ${getToken()}` },
         });
-        setSkuCosts(initialCosts);
-      } else {
-        console.warn("❌ No SKUs found");
-        setMessage("⚠️ No SKUs found. Please ensure files are uploaded correctly.");
+        if (Array.isArray(costRes.data)) {
+          costRes.data.forEach((c) => {
+            if (c.sku) savedMap[c.sku.toUpperCase()] = c.costPrice;
+          });
+        }
+      } catch {
+        // Ignore if none saved yet
       }
+
+      const init = {};
+      unique.forEach((s) => {
+        init[s] = savedMap[s] ?? "";
+      });
+      setSkuCosts(init);
+
       setStep(3);
     } catch (err) {
-      console.error("Payment upload error:", err);
-      setMessage(err.response?.data?.message || "Failed to upload payment sheet");
+      if (err.response?.status === 401) {
+        logout();
+        navigate("/login?expired=true");
+        return;
+      }
+      setMessage(
+        err.response?.data?.message ||
+          "Settlement upload failed. Please check your CSV file."
+      );
     } finally {
       setLoading(false);
     }
@@ -132,57 +198,31 @@ export default function Dashboard() {
   const handleSkuCostSubmit = async () => {
     setLoading(true);
     setMessage("");
+
     try {
-      console.log("💾 Saving SKU costs...");
-      
       await Promise.all(
-        Object.entries(skuCosts).map(([sku, costPrice]) => 
-          axios.put(`${API_BASE}/api/sku-cost`, 
-            { sku, costPrice: parseFloat(costPrice) || 0 },
+        Object.entries(skuCosts).map(([sku, cost]) =>
+          axios.put(
+            `${API_BASE}/api/sku-cost`,
+            { sku, costPrice: parseFloat(cost) || 0 },
             { headers: { Authorization: `Bearer ${getToken()}` } }
           )
         )
       );
-      
-      console.log("📊 Fetching detailed profit report...");
-      const response = await axios.get(`${API_BASE}/api/profit/detailed`, {
+
+      const res = await axios.get(`${API_BASE}/api/profit/detailed`, {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
-      
-      console.log("✅ Report response:", response.data);
-      
-      const backendData = response.data.data || response.data;
-      console.log("📋 Backend data:", backendData);
-      
-      const transformedData = {
-        totalSales: backendData.totalSales || 0,
-        purchaseCost: backendData.purchaseCost || 0,
-        profit: backendData.profit || 0,
-        profitMargin: backendData.profitMargin || 0,
-        shippingAndFees: backendData.shippingAndFees || 0,
-        netSettlement: backendData.netSettlement || 0,
-        otherCharges: backendData.otherCharges || 0,
-        otherChargesBreakdown: backendData.otherChargesBreakdown,
-        dateFrom: backendData.dateFrom,
-        dateTo: backendData.dateTo,
-        orderDetails: backendData.orderDetails,
-        fulfillmentDetails: backendData.fulfillmentDetails,
-        returnsDetails: backendData.returnsDetails,
-        skuWiseDetails: backendData.skuWiseDetails || [],
-        bankTransfers: backendData.bankTransfers || []
-      };
 
-      console.log("📋 Transformed data:", transformedData);
-      console.log("🎯 Setting reportData and moving to step 4...");
-      
-      setReportData(transformedData);
+      setReportData(res.data.data || res.data);
       setStep(4);
-      
-      console.log("✅ Successfully moved to step 4");
-      
     } catch (err) {
-      console.error("❌ Error generating report:", err);
-      setMessage(err.response?.data?.message || "Failed to generate report");
+      if (err.response?.status === 401) {
+        logout();
+        navigate("/login?expired=true");
+        return;
+      }
+      setMessage(err.response?.data?.message || "Report generation failed.");
     } finally {
       setLoading(false);
     }
@@ -190,31 +230,41 @@ export default function Dashboard() {
 
   const downloadReport = () => {
     if (!reportData || !reportData.skuWiseDetails) return;
-    
-    const headers = ["SKU", "Revenue", "Cost", "Profit", "Margin %"];
-    const rows = reportData.skuWiseDetails.map((sku) => {
-      const profit = sku.totalProfit || 0;
-      const revenue = sku.settlement || 0;
-      const margin = revenue ? ((profit / revenue) * 100).toFixed(2) : 0;
-      return [
-        sku.sku,
-        revenue,
-        sku.costPrice || 0,
-        profit,
-        margin
-      ];
-    });
-    
+
+    const headers = [
+      "SKU",
+      "Units Sold",
+      "Returns",
+      "Successful Sales",
+      "Cost Price",
+      "Settlement",
+      "Return Loss",
+      "Total Profit",
+    ];
+    const rows = reportData.skuWiseDetails.map((sku) => [
+      sku.sku,
+      sku.unitsSold || 0,
+      sku.returnCount || 0,
+      sku.successfulSales || 0,
+      sku.costPrice || 0,
+      sku.settlement || 0,
+      sku.returnLoss || 0,
+      sku.totalProfit || 0,
+    ]);
+
     const csvContent = [
       headers.join(","),
-      ...rows.map(r => r.join(","))
+      ...rows.map((r) => r.join(",")),
     ].join("\n");
-    
+
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `amazon_profit_report_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute(
+      "download",
+      `ecom_analytics_profit_report_${new Date().toISOString().split("T")[0]}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -222,356 +272,944 @@ export default function Dashboard() {
 
   const tools = [
     {
-      id: 1,
-      name: "Profit Calculator",
-      description: "Calculate your Amazon profit with detailed analysis",
-      icon: "📊",
-      color: "bg-gradient-to-br from-orange-400 to-orange-600",
-      action: () => setStep(1)
+      name: "Profit Analysis Engine",
+      badge: "Core Suite",
+      featured: true,
+      comingSoon: false,
+      accent: "orange",
+      icon: <ChartBarIcon className="w-6 h-6" />,
+      desc: "Upload Amazon Order & Settlement CSVs with SKU purchase costs to generate your complete P&L report.",
+      cta: "Launch Upload Wizard",
+      action: () => openProfitAnalysis(0),
     },
     {
-      id: 2,
-      name: "SKU Analysis",
-      description: "Analyze profits by individual SKU",
-      icon: "📦",
-      color: "bg-gradient-to-br from-blue-400 to-blue-600",
-      action: () => alert("Feature coming soon!")
+      name: "Amazon Profit Calculator",
+      badge: "Instant Simulator",
+      featured: true,
+      comingSoon: false,
+      accent: "orange",
+      icon: <CalculatorIcon className="w-6 h-6" />,
+      desc: "Simulate referral commissions, weight-based shipping slabs, GST, ROI, and break-even price per unit.",
+      cta: "Open Fee Calculator",
+      action: () => navigate("/profit-calculator"),
     },
     {
-      id: 3,
-      name: "Revenue Report",
-      description: "Detailed revenue breakdown and trends",
-      icon: "📈",
-      color: "bg-gradient-to-br from-green-400 to-green-600",
-      action: () => alert("Feature coming soon!")
+      name: "SKU Performance Audit",
+      badge: "SKU Intelligence",
+      featured: false,
+      comingSoon: true,
+      accent: "slate",
+      icon: <CubeSkuIcon className="w-6 h-6" />,
+      desc: "Identify winning SKUs, high-return items, and negative-margin products inside a dedicated SKU catalog studio.",
+      cta: "Coming Soon â€¢ View Roadmap",
+      highlights: [
+        "Automated winner vs. loss-making SKU ranking table",
+        "Historical return rate & courier damage trend tracking per ASIN/SKU",
+        "One-click restock & price optimization recommendations",
+      ],
     },
     {
-      id: 4,
-      name: "Expense Tracker",
-      description: "Track all your selling expenses",
-      icon: "💰",
-      color: "bg-gradient-to-br from-purple-400 to-purple-600",
-      action: () => alert("Feature coming soon!")
+      name: "Revenue & Bank Settlements",
+      badge: "Payout Tracking",
+      featured: false,
+      comingSoon: true,
+      accent: "slate",
+      icon: <TrendUpIcon className="w-6 h-6" />,
+      desc: "Audit gross revenue against net settlement payouts and verify bank transfers across settlement cycles.",
+      cta: "Coming Soon â€¢ View Roadmap",
+      highlights: [
+        "Automated order-to-payout UTR bank transfer matching",
+        "Unsettled & pending reserve balance aging tracker",
+        "Instant discrepancy claim sheet generator for Seller Support",
+      ],
     },
     {
-      id: 5,
-      name: "Tax Calculator",
-      description: "Calculate taxes on your profits",
-      icon: "🧮",
-      color: "bg-gradient-to-br from-pink-400 to-pink-600",
-      action: () => alert("Feature coming soon!")
+      name: "Expense & Hidden Fee Tracker",
+      badge: "Fee Radar",
+      featured: false,
+      comingSoon: true,
+      accent: "slate",
+      icon: <WalletFeeIcon className="w-6 h-6" />,
+      desc: "Uncover Cost of Advertising (PPC), FBA Inbound Pickup fees, and Removal Order return deductions.",
+      cta: "Coming Soon â€¢ View Roadmap",
+      highlights: [
+        "Real-time TACoS & ACOS advertising impact on net margin",
+        "Overcharged weight-slab & FBA storage fee detector",
+        "Automated monthly marketplace fee leak audit alerts",
+      ],
     },
     {
-      id: 6,
-      name: "Inventory Manager",
-      description: "Manage your product inventory",
-      icon: "📦",
-      color: "bg-gradient-to-br from-indigo-400 to-indigo-600",
-      action: () => alert("Feature coming soon!")
-    }
+      name: "Returns & Fulfillment Split",
+      badge: "Returns Guard",
+      featured: false,
+      comingSoon: true,
+      accent: "slate",
+      icon: <ReturnBoxIcon className="w-6 h-6" />,
+      desc: "Analyze Easy Ship vs FBA vs Self Ship order volume and quantify Courier vs Customer Return losses.",
+      cta: "Coming Soon â€¢ View Roadmap",
+      highlights: [
+        "Courier return vs. customer return loss comparison matrix",
+        "Easy Ship, FBA & Self Ship fulfillment margin benchmarking",
+        "Damaged inventory reimbursement tracker",
+      ],
+    },
   ];
 
+  const wizardSteps = [
+    { id: 1, title: "Order Report", sub: "Upload CSV / TXT" },
+    { id: 2, title: "Settlement CSV", sub: "Payout Sheet" },
+    { id: 3, title: "SKU Unit Costs", sub: "COGS Entry" },
+    { id: 4, title: "Profit P&L", sub: "Full Audit" },
+  ];
+
+  const isInsideTool = selectedTool === "profit-analysis" || step > 0;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      {/* Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-16 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                Welcome, <span className="text-blue-600 capitalize">{userName || "User"}</span>
-              </h1>
-              <p className="text-slate-500">Choose a tool to analyze your Amazon business</p>
-            </div>
-            {reportData && (
-              <div className="text-right bg-green-50 border border-green-200 rounded-lg px-4 py-3">
-                <p className="text-xs text-green-600 font-semibold">Latest Profit</p>
-                <p className="text-2xl font-bold text-green-700">{formatCurrency(reportData.profit)}</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen bg-[#FAF7F2]">
+      <DashboardNavbar />
+      <ComingSoonModal
+        module={comingSoonTool}
+        onClose={() => setComingSoonTool(null)}
+      />
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-7">
+        {/* BREADCRUMB / QUICK SWITCH BAR WHEN INSIDE A TOOL OR STEP */}
+        {isInsideTool && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200/80 bg-white/90 px-4 py-3 shadow-sm">
+            <div className="flex items-center gap-2 text-xs sm:text-sm">
+              <button
+                onClick={backToWorkspace}
+                className="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-orange-600 transition"
+              >
+                <ArrowLeftIcon className="w-3.5 h-3.5" />
+                <span>Seller Workspace</span>
+              </button>
+              <span className="text-slate-300">/</span>
+              <button
+                onClick={() => openProfitAnalysis(0)}
+                className={`font-medium transition ${
+                  step === 0
+                    ? "text-orange-600"
+                    : "text-slate-600 hover:text-orange-600"
+                }`}
+              >
+                Profit Analysis
+              </button>
+              {step > 0 && (
+                <>
+                  <span className="text-slate-300">/</span>
+                  <span className="rounded-lg bg-orange-50 border border-orange-200/70 px-2.5 py-0.5 text-xs font-medium text-orange-700">
+                    Step {step}: {wizardSteps[step - 1]?.title}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => navigate("/profit-calculator")}
+                className="rounded-xl border border-orange-200/80 bg-orange-50/50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-orange-300 hover:text-orange-700 transition"
+              >
+                Fee Calculator
+              </button>
+              <button
+                onClick={backToWorkspace}
+                className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-orange-600 transition"
+              >
+                All Workspace Tools
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* TOP PRO TRIAL BANNER (ONLY ON MAIN WORKSPACE OVERVIEW) */}
+        {!isInsideTool && (
+          <div className="relative overflow-hidden rounded-2xl border border-orange-300/60 bg-gradient-to-r from-orange-500/12 via-amber-500/8 to-orange-100/60 px-5 py-3.5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-sm shadow-orange-500/25">
+                  <BoltIcon className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-xs sm:text-sm font-medium text-slate-900">
+                    Pro Seller Trial Active â€”{" "}
+                    <span className="text-orange-700 font-semibold">
+                      7 days remaining
+                    </span>
+                  </p>
+                  <p className="text-xs font-normal text-slate-600">
+                    Unlimited Amazon CSV reconciliations, SKU margin audits &amp; CSV report exports unlocked.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => navigate("/pricing")}
+                className="btn-shimmer inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 px-4 py-2 text-xs font-medium text-white shadow-sm shadow-orange-500/20 hover:from-orange-700 hover:to-amber-600"
+              >
+                <span>Upgrade Plan</span>
+                <ArrowRightIcon className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ALIGNED COMMAND CENTER HERO BANNER */}
+        {!isInsideTool && (
+          <section id="overview" className="saas-warm-panel p-6 sm:p-8">
+            <div className="relative z-10 grid gap-6 lg:grid-cols-[1.28fr_0.72fr] lg:items-center">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-orange-300/70 bg-white/90 px-3.5 py-1 text-xs font-medium text-orange-800 shadow-sm">
+                  <span className="h-2 w-2 rounded-full bg-orange-500"></span>
+                  Seller Command Center
+                </div>
+                <h1 className="mt-3.5 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-900">
+                  Welcome back,{" "}
+                  <span className="bg-gradient-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent capitalize">
+                    {userName}
+                  </span>
+                </h1>
+                <p className="mt-2.5 max-w-2xl text-sm sm:text-base font-normal text-slate-600 leading-relaxed">
+                  Upload your Amazon Order &amp; Settlement reports to uncover{" "}
+                  <span className="font-medium text-slate-800">
+                    net profit, hidden marketplace fees, SKU return losses, and settlement mismatches
+                  </span>{" "}
+                  in seconds.
+                </p>
+
+                {/* Security & Format Trust Pills */}
+                <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200/80 bg-white/85 px-3 py-1.5 shadow-sm">
+                    <ShieldCheckIcon className="w-4 h-4 text-orange-500" />
+                    Encrypted Local Processing
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200/80 bg-white/85 px-3 py-1.5 shadow-sm">
+                    <DocumentCsvIcon className="w-4 h-4 text-orange-500" />
+                    Supports Amazon CSV &amp; TXT
+                  </span>
+                </div>
+              </div>
+
+              {/* 4-Step Interactive Reconciliation Widget */}
+              <div className="rounded-2xl border border-orange-200/90 bg-white/85 p-5 shadow-sm backdrop-blur">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-semibold tracking-wide text-orange-900">
+                    4-Step Profit Workflow
+                  </span>
+                  <span className="rounded-full bg-orange-100 border border-orange-200 px-2.5 py-0.5 text-xs font-medium text-orange-800">
+                    Ready
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 text-center">
+                  {wizardSteps.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => openProfitAnalysis(1)}
+                      className={`rounded-xl p-2.5 border transition text-center ${
+                        s.id === 1
+                          ? "bg-gradient-to-b from-orange-500 to-amber-500 text-white border-orange-500 shadow-sm"
+                          : "bg-orange-50/70 border-orange-200/60 text-slate-700 hover:border-orange-300"
+                      }`}
+                    >
+                      <div
+                        className={`mx-auto flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
+                          s.id === 1
+                            ? "bg-white/20 text-white"
+                            : "bg-orange-100 text-orange-800"
+                        }`}
+                      >
+                        {s.id}
+                      </div>
+                      <p className="mt-1 text-xs font-medium truncate">
+                        {s.title.split(" ")[0]}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => openProfitAnalysis(1)}
+                  className="btn-shimmer mt-4 w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 py-2.5 text-xs font-medium text-white shadow-md shadow-orange-500/20 hover:from-orange-700 hover:to-amber-600"
+                >
+                  <span>Start Profit Analysis Wizard</span>
+                  <ArrowRightIcon className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ERROR ALERT */}
         {message && (
-          <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6 flex justify-between items-center">
+          <div className="flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 text-sm font-medium text-red-700 shadow-sm">
             <span>{message}</span>
-            <button onClick={() => setMessage("")} className="text-red-500 font-bold ml-4">✕</button>
+            <button
+              onClick={() => setMessage("")}
+              className="ml-4 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-100"
+            >
+              âœ•
+            </button>
           </div>
         )}
 
-        {/* Tools Grid - Step 0 */}
-        {step === 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tools.map((tool) => (
-              <div key={tool.id} onClick={tool.action} className="cursor-pointer group">
-                <div className={`${tool.color} rounded-2xl p-8 text-white shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300 h-full flex flex-col justify-between`}>
-                  <div>
-                    <div className="text-5xl mb-4 group-hover:scale-110 transition-transform duration-300">
-                      {tool.icon}
-                    </div>
-                    <h3 className="text-xl font-bold mb-2">{tool.name}</h3>
-                    <p className="text-white/80 text-sm">{tool.description}</p>
-                  </div>
-                  <div className="mt-6 flex items-center text-white font-semibold group-hover:translate-x-2 transition-transform duration-300">
-                    <span>Get Started</span>
-                    <span className="ml-2">→</span>
-                  </div>
-                </div>
+        {/* STEP 0: 6 SELLER INTELLIGENCE MODULES GRID */}
+        {step === 0 && !selectedTool && (
+          <section className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+                  Seller Intelligence Suite
+                </h2>
+                <p className="text-xs sm:text-sm font-normal text-slate-600 mt-0.5">
+                  Select a module to reconcile settlements, calculate unit margins, or audit SKU performance
+                </p>
               </div>
-            ))}
-          </div>
-        )}
-
-        {/* File Upload Section - Steps 1-3 */}
-        {step > 0 && step < 4 && (
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-            {/* Progress Bar */}
-            <div className="bg-slate-100 px-8 py-6 border-b">
-              <div className="flex justify-between max-w-3xl mx-auto">
-                {[1, 2, 3].map((s) => (
-                  <div key={s} className="flex items-center flex-1 last:flex-none">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-colors ${
-                      step === s ? "bg-blue-600 text-white shadow-lg" : step > s ? "bg-green-500 text-white" : "bg-white border-2 border-slate-300 text-slate-400"
-                    }`}>
-                      {step > s ? "✓" : s}
-                    </div>
-                    <span className={`ml-3 text-sm font-bold ${step === s ? "text-blue-600" : step > s ? "text-green-600" : "text-slate-400"}`}>
-                      {s === 1 ? "Order Sheet" : s === 2 ? "Payment Sheet" : "SKU Costs"}
-                    </span>
-                    {s < 3 && <div className={`flex-1 h-1 mx-4 rounded ${step > s ? "bg-green-500" : "bg-slate-200"}`} />}
-                  </div>
-                ))}
-              </div>
+              <span className="text-xs font-medium text-orange-700">
+                2 Active Tools â€¢ 4 Upcoming Modules
+              </span>
             </div>
 
-            <div className="p-8 md:p-12">
-              {/* Order Summary Display */}
-              {orderSummary && step > 1 && (
-                <div className="mb-10 bg-blue-50 border border-blue-100 rounded-2xl p-6 shadow-sm">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-bold text-blue-900 flex items-center">
-                      <span className="mr-2">📋</span> Order Data Summary
-                    </h3>
-                    <span className="text-xs font-medium text-blue-600 bg-blue-100 px-2 py-1 rounded">
-                      {orderSummary.fileName}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                    <div className="bg-white p-3 rounded-xl border border-blue-100">
-                      <p className="text-xs text-slate-500 uppercase font-bold mb-1">Total Orders</p>
-                      <p className="text-xl font-black text-blue-600">{orderSummary.totalOrders}</p>
-                    </div>
-                    <div className="bg-white p-3 rounded-xl border border-blue-100">
-                      <p className="text-xs text-slate-500 uppercase font-bold mb-1">Total Sales</p>
-                      <p className="text-xl font-black text-green-600">{formatCurrency(orderSummary.totalSales)}</p>
-                    </div>
-                    <div className="bg-white p-3 rounded-xl border border-blue-100">
-                      <p className="text-xs text-slate-500 uppercase font-bold mb-1">Unique SKUs</p>
-                      <p className="text-xl font-black text-purple-600">{orderSummary.uniqueSkus}</p>
-                    </div>
-                    <div className="bg-white p-3 rounded-xl border border-blue-100">
-                      <p className="text-xs text-slate-500 uppercase font-bold mb-1">Date Range</p>
-                      <p className="text-sm font-bold text-slate-700">
-                        {formatDate(orderSummary.dateFrom)} <br/> to {formatDate(orderSummary.dateTo)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 1: Upload Orders */}
-              {step === 1 && (
-                <div className="max-w-2xl mx-auto">
-                  <div className="mb-8">
-                    <h2 className="text-2xl font-bold text-slate-900">Step 1: Upload Order Sheet</h2>
-                    <p className="text-slate-500">Please provide your Amazon Order file (CSV or TXT)</p>
-                  </div>
-                  
-                  <div className="border-3 border-dashed border-slate-200 rounded-2xl p-12 text-center hover:border-blue-400 transition-colors bg-slate-50">
-                    <input
-                      type="file"
-                      accept=".csv,.txt"
-                      onChange={(e) => setOrderFile(e.target.files[0])}
-                      className="hidden"
-                      id="order-upload"
-                    />
-                    <label htmlFor="order-upload" className="cursor-pointer group">
-                      <div className="text-6xl mb-6 group-hover:scale-110 transition-transform">📄</div>
-                      <p className="text-slate-700 font-semibold mb-2">
-                        {orderFile ? orderFile.name : "Click to select Order CSV or TXT"}
-                      </p>
-                      <p className="text-slate-400 text-sm mb-6">Max file size 10MB</p>
-                      <span className="bg-white border-2 border-blue-600 text-blue-600 px-6 py-2 rounded-lg text-sm font-bold group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                        {orderFile ? "Change File" : "Browse Files"}
-                      </span>
-                    </label>
-                  </div>
-                  
-                  <div className="mt-10 flex justify-between items-center">
-                    <button onClick={() => setStep(0)} className="text-slate-500 font-bold hover:text-slate-700">Cancel</button>
-                    <button
-                      onClick={handleOrderUpload}
-                      disabled={!orderFile || loading}
-                      className="bg-blue-600 text-white px-8 py-4 rounded-xl font-bold disabled:opacity-50 shadow-lg hover:bg-blue-700 transition"
-                    >
-                      {loading ? "Uploading..." : "Next: Payment Sheet →"}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 2: Upload Payment */}
-              {step === 2 && (
-                <div className="max-w-2xl mx-auto">
-                  <div className="mb-8">
-                    <h2 className="text-2xl font-bold text-slate-900">Step 2: Upload Payment Sheet</h2>
-                    <p className="text-slate-500">Provide your Amazon Payment/Settlement CSV file</p>
-                  </div>
-
-                  <div className="border-3 border-dashed border-slate-200 rounded-2xl p-12 text-center hover:border-green-400 transition-colors bg-slate-50">
-                    <input
-                      type="file"
-                      accept=".csv"
-                      onChange={(e) => setPaymentFile(e.target.files[0])}
-                      className="hidden"
-                      id="payment-upload"
-                    />
-                    <label htmlFor="payment-upload" className="cursor-pointer group">
-                      <div className="text-6xl mb-6 group-hover:scale-110 transition-transform">💰</div>
-                      <p className="text-slate-700 font-semibold mb-2">
-                        {paymentFile ? paymentFile.name : "Click to select Payment CSV"}
-                      </p>
-                      <p className="text-slate-400 text-sm mb-6">Max file size 10MB</p>
-                      <span className="bg-white border-2 border-green-600 text-green-600 px-6 py-2 rounded-lg text-sm font-bold group-hover:bg-green-600 group-hover:text-white transition-colors">
-                        {paymentFile ? "Change File" : "Browse Files"}
-                      </span>
-                    </label>
-                  </div>
-
-                  <div className="mt-10 flex justify-between items-center">
-                    <button onClick={() => setStep(1)} className="text-slate-500 font-bold hover:text-slate-700">← Back</button>
-                    <button
-                      onClick={handlePaymentUpload}
-                      disabled={!paymentFile || loading}
-                      className="bg-green-600 text-white px-8 py-4 rounded-xl font-bold disabled:opacity-50 shadow-lg hover:bg-green-700 transition"
-                    >
-                      {loading ? "Processing..." : "Next: SKU Costs →"}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 3: SKU Costs */}
-              {step === 3 && (
-                <div className="max-w-4xl mx-auto">
-                  <div className="mb-8 flex justify-between items-end">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {tools.map((t) => (
+                <div
+                  key={t.name}
+                  onClick={() => (t.comingSoon ? setComingSoonTool(t) : t.action())}
+                  className={`saas-inner-card ${
+                    t.featured && !t.comingSoon ? "saas-inner-card-featured" : ""
+                  } cursor-pointer p-6`}
+                >
+                  <div className="relative z-10 flex flex-col h-full justify-between">
                     <div>
-                      <h2 className="text-2xl font-bold text-slate-900">Step 3: SKU Cost Management</h2>
-                      <p className="text-slate-500">Enter cost price for each unique SKU found in your sheets</p>
-                    </div>
-                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">
-                      {skus.length} SKUs Found
-                    </span>
-                  </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div
+                          className={`icon-badge flex h-12 w-12 items-center justify-center rounded-2xl p-3 shadow-md ${
+                            t.comingSoon || t.accent === "slate"
+                              ? "bg-gradient-to-br from-slate-900 to-slate-800 text-orange-400"
+                              : "bg-gradient-to-br from-orange-500 via-orange-600 to-amber-500 text-white shadow-orange-500/20"
+                          }`}
+                        >
+                          {t.icon}
+                        </div>
 
-                  <div className="overflow-hidden border border-slate-200 rounded-2xl shadow-sm mb-10">
-                    <div className="max-h-[400px] overflow-y-auto">
-                      <table className="w-full">
-                        <thead className="bg-slate-50 sticky top-0 z-10">
-                          <tr>
-                            <th className="px-8 py-4 text-left text-sm font-bold text-slate-700 uppercase tracking-wider">SKU Name</th>
-                            <th className="px-8 py-4 text-left text-sm font-bold text-slate-700 uppercase tracking-wider">Cost Price (₹)</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 bg-white">
-                          {skus.length > 0 ? skus.map((sku) => (
-                            <tr key={sku} className="hover:bg-blue-50/30 transition-colors">
-                              <td className="px-8 py-5 text-sm text-slate-900 font-medium">{sku}</td>
-                              <td className="px-8 py-5">
-                                <div className="relative w-40">
-                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">₹</span>
-                                  <input
-                                    type="number"
-                                    value={skuCosts[sku] || ""}
-                                    onChange={(e) => setSkuCosts({...skuCosts, [sku]: e.target.value})}
-                                    placeholder="0.00"
-                                    className="w-full pl-8 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-                                  />
-                                </div>
-                              </td>
-                            </tr>
-                          )) : (
-                            <tr>
-                              <td colSpan="2" className="px-8 py-12 text-center text-slate-500">
-                                No SKUs found. Please ensure your files have correct data.
-                              </td>
-                            </tr>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          {t.comingSoon ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/90 bg-amber-50/95 px-3 py-1 text-xs font-semibold text-amber-800 shadow-xs">
+                              <ClockIcon className="w-3.5 h-3.5 text-amber-600" />
+                              Coming Soon
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/90 bg-emerald-50/95 px-3 py-1 text-xs font-semibold text-emerald-800 shadow-xs">
+                              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                              Active Tool
+                            </span>
                           )}
-                        </tbody>
-                      </table>
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-xs">
+                            {t.badge}
+                          </span>
+                        </div>
+                      </div>
+
+                      <h3 className="mt-5 text-lg font-semibold tracking-tight text-slate-900">
+                        {t.name}
+                      </h3>
+                      <p className="mt-2 text-xs sm:text-sm font-normal leading-relaxed text-slate-600">
+                        {t.desc}
+                      </p>
                     </div>
-                  </div>
-    
-                  <div className="flex justify-between items-center">
-                    <button onClick={() => setStep(2)} className="text-slate-500 font-bold hover:text-slate-700">← Back</button>
-                    <button
-                      onClick={handleSkuCostSubmit}
-                      disabled={loading || skus.length === 0}
-                      className="bg-blue-600 text-white px-10 py-4 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg disabled:opacity-50"
-                    >
-                      {loading ? "Generating Report..." : "Generate Final Report ✨"}
-                    </button>
+
+                    {t.comingSoon ? (
+                      <div className="inner-action-box mt-6 rounded-2xl border border-slate-200/90 bg-slate-100/80 px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-600">
+                        <span className="inline-flex items-center gap-1.5">
+                          <ClockIcon className="w-3.5 h-3.5 text-amber-600" />
+                          <span>{t.cta}</span>
+                        </span>
+                        <span className="card-arrow text-sm text-slate-500">â†’</span>
+                      </div>
+                    ) : (
+                      <div className="inner-action-box-active mt-6 rounded-2xl border border-orange-400/80 bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-white shadow-sm shadow-orange-500/20">
+                        <span>{t.cta}</span>
+                        <span className="card-arrow text-sm">â†’</span>
+                      </div>
+                    )}
                   </div>
                 </div>
-              )}
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* PROFIT ANALYSIS INTRO CARD (WHEN SELECTED AT STEP 0) */}
+        {selectedTool === "profit-analysis" && step === 0 && (
+          <section className="saas-warm-panel max-w-4xl mx-auto p-6 sm:p-8">
+            <div className="relative z-10 space-y-6">
+              <div className="rounded-3xl border border-orange-300/60 bg-gradient-to-br from-orange-50/90 via-white to-amber-50/70 p-6 sm:p-7 shadow-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-300/80 bg-white px-3 py-1 text-xs font-medium text-orange-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-orange-500"></span>
+                  Profit Analysis Engine
+                </span>
+                <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+                  Upload your Amazon reports and unlock accurate seller profit insights
+                </h2>
+                <p className="mt-2.5 text-sm sm:text-base font-normal text-slate-600 leading-relaxed">
+                  Reconcile your Amazon Order CSV/TXT and Settlement CSV with SKU purchase costs to view exact gross sales, Amazon fee deductions, courier/customer return losses, and net SKU profit.
+                </p>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-2">
+                <div className="saas-inner-card p-6">
+                  <div className="relative z-10">
+                    <p className="text-base font-semibold text-slate-900">
+                      What you need to upload
+                    </p>
+                    <ul className="mt-3.5 space-y-2.5 text-xs sm:text-sm font-normal text-slate-700">
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircleIcon className="w-4 h-4 text-orange-500 shrink-0" />
+                        <span>Amazon Order Report (.csv or .txt)</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircleIcon className="w-4 h-4 text-orange-500 shrink-0" />
+                        <span>Amazon Settlement / Payment Report (.csv)</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircleIcon className="w-4 h-4 text-orange-500 shrink-0" />
+                        <span>Unit Cost Price (COGS) per detected SKU</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="saas-inner-card saas-inner-card-featured p-6">
+                  <div className="relative z-10">
+                    <p className="text-base font-semibold text-slate-900">
+                      What your P&amp;L report includes
+                    </p>
+                    <ul className="mt-3.5 space-y-2.5 text-xs sm:text-sm font-normal text-slate-800">
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircleIcon className="w-4 h-4 text-orange-600 shrink-0" />
+                        <span>Net Profit, Margin %, and Bank Transfers</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircleIcon className="w-4 h-4 text-orange-600 shrink-0" />
+                        <span>PPC Advertising, FBA Pickup &amp; Removal Fees</span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <CheckCircleIcon className="w-4 h-4 text-orange-600 shrink-0" />
+                        <span>SKU-level Profit Table with 1-Click CSV Export</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-2">
+                <button
+                  onClick={backToWorkspace}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-orange-200 bg-white px-5 py-3 text-xs sm:text-sm font-medium text-slate-700 hover:bg-orange-50"
+                >
+                  <ArrowLeftIcon className="w-4 h-4" />
+                  <span>Back to All Workspace Tools</span>
+                </button>
+                <button
+                  onClick={() => setStep(1)}
+                  className="btn-shimmer inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 px-6 py-3.5 text-xs sm:text-sm font-medium text-white shadow-lg shadow-orange-500/20 hover:from-orange-600 hover:to-amber-600"
+                >
+                  <span>Begin Step 1: Upload Order Report</span>
+                  <ArrowRightIcon className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* WIZARD PROGRESS STEPPER BAR (STEPS 1 TO 3) */}
+        {step >= 1 && step <= 3 && (
+          <div className="rounded-3xl border border-orange-200/80 bg-white/90 p-4 sm:p-5 shadow-sm">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {wizardSteps.map((ws) => {
+                const active = step === ws.id;
+                const done = step > ws.id;
+                return (
+                  <button
+                    key={ws.id}
+                    type="button"
+                    disabled={ws.id > step}
+                    onClick={() => ws.id < step && setStep(ws.id)}
+                    className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${
+                      active
+                        ? "border-orange-400 bg-gradient-to-r from-orange-50 to-amber-50/70"
+                        : done
+                        ? "border-orange-200 bg-orange-50/40 cursor-pointer hover:bg-orange-50"
+                        : "border-slate-200/70 bg-slate-50/60 opacity-60 cursor-not-allowed"
+                    }`}
+                  >
+                    <span
+                      className={`font-mono-num flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold ${
+                        active
+                          ? "bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-sm"
+                          : done
+                          ? "bg-orange-500 text-white"
+                          : "bg-white border border-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {done ? "âœ“" : `0${ws.id}`}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-slate-900 truncate">
+                        {ws.title}
+                      </p>
+                      <p className="text-[11px] font-normal text-slate-500 truncate">
+                        {ws.sub}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* Step 4: Final Report */}
-        {step === 4 && (
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-            <div className="p-8 md:p-12">
-              {reportData ? (
-                <DetailedProfitReport
-                  reportData={reportData}
-                  orderSummary={orderSummary}
-                  skus={skus}
-                  downloadReport={downloadReport}
-                  onStartOver={() => {
-                    if (window.confirm("Are you sure you want to start over? Current analysis will be cleared.")) {
-                      setStep(0);
-                      setOrderFile(null);
-                      setOrderSummary(null);
-                      setPaymentFile(null);
-                      setReportData(null);
-                      setSkus([]);
-                      setSkuCosts({});
-                      setMessage("");
-                    }
-                  }}
+        {/* STEP 1: ORDER SHEET UPLOAD */}
+        {step === 1 && (
+          <section id="upload" className="saas-warm-panel max-w-3xl mx-auto p-6 sm:p-8">
+            <div className="relative z-10">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-orange-200/60">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-orange-300/80 px-3 py-1 text-xs font-medium text-orange-700">
+                    Step 1 of 4 â€¢ Order Report
+                  </span>
+                  <h2 className="mt-2 text-2xl font-semibold text-slate-900">
+                    Upload Amazon Order Sheet (.xlsx, .csv, .txt)
+                  </h2>
+                  <p className="mt-1 text-xs sm:text-sm font-normal text-slate-600">
+                    Provide your Amazon Order report file (Excel .xlsx, .xls, .csv, or .txt, max 25MB)
+                  </p>
+                </div>
+                <button
+                  onClick={backToWorkspace}
+                  className="self-start inline-flex items-center gap-1.5 rounded-xl bg-white border border-orange-200 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-orange-50"
+                >
+                  <ArrowLeftIcon className="w-3.5 h-3.5" />
+                  <span>Back to Workspace</span>
+                </button>
+              </div>
+
+              <label
+                htmlFor="order-file-input"
+                className="mt-6 block group cursor-pointer rounded-3xl border-2 border-dashed border-orange-300 bg-white/85 p-10 text-center transition hover:border-orange-500 hover:bg-white"
+              >
+                <input
+                  id="order-file-input"
+                  type="file"
+                  accept=".csv,.txt,.xlsx,.xls"
+                  onChange={(e) => setOrderFile(e.target.files[0])}
+                  className="hidden"
                 />
-              ) : (
-                <div className="max-w-2xl mx-auto text-center">
-                  <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-8">
-                    <p className="text-red-800 font-bold text-lg">❌ Report Generation Failed</p>
-                    <p className="text-red-600 mt-2">{message || "Could not generate report. Please try again."}</p>
-                    <button 
-                      onClick={() => setStep(3)} 
-                      className="mt-4 bg-red-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-red-700"
-                    >
-                      ← Go Back to SKU Costs
-                    </button>
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/20 transition group-hover:scale-105">
+                  <CloudUploadIcon className="w-8 h-8" />
+                </div>
+                <p className="mt-4 text-base font-semibold text-slate-900">
+                  {orderFile
+                    ? orderFile.name
+                    : "Click to select your Amazon Order Report (.xlsx, .csv, .txt)"}
+                </p>
+                <p className="mt-1 text-xs font-normal text-slate-500">
+                  {orderFile
+                    ? `Selected file size: ${(orderFile.size / 1024).toFixed(1)} KB`
+                    : "Supports Amazon Order Report Excel (.xlsx, .xls), CSV, or Tab-delimited TXT â€¢ Max 25MB"}
+                </p>
+                <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-medium text-orange-700">
+                  <DocumentCsvIcon className="w-4 h-4" />
+                  <span>
+                    {orderFile ? "Change Selected File" : "Browse Order File (.xlsx, .csv, .txt)"}
+                  </span>
+                </div>
+              </label>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 pt-2">
+                <p className="text-xs font-normal text-slate-600">
+                  Order quantities, dates &amp; item prices are extracted automatically.
+                </p>
+                <button
+                  onClick={handleOrderUpload}
+                  disabled={!orderFile || loading}
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 px-6 py-3 text-xs sm:text-sm font-medium text-white shadow-md shadow-orange-500/20 disabled:opacity-50"
+                >
+                  <span>
+                    {loading
+                      ? "Uploading Ordersâ€¦"
+                      : "Upload & Continue to Settlement"}
+                  </span>
+                  <ArrowRightIcon className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* STEP 2: SETTLEMENT SHEET UPLOAD */}
+        {step === 2 && (
+          <section className="saas-warm-panel max-w-3xl mx-auto p-6 sm:p-8">
+            <div className="relative z-10 space-y-6">
+              {orderSummary && (
+                <div className="rounded-2xl border border-orange-300/70 bg-white/90 p-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-orange-800">
+                      <CheckCircleIcon className="w-4 h-4 text-orange-500" />
+                      Order Sheet Verified
+                    </span>
+                    {orderSummary.fileName && (
+                      <span className="font-mono-num rounded-lg bg-orange-100/80 px-2.5 py-0.5 text-xs font-medium text-orange-800">
+                        {orderSummary.fileName}
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
+                    <div className="rounded-xl bg-orange-50/70 border border-orange-200/60 p-3">
+                      <p className="text-xs font-normal text-slate-500">
+                        Total Orders
+                      </p>
+                      <p className="font-mono-num mt-0.5 text-lg font-semibold text-slate-900">
+                        {orderSummary.totalOrders ?? 0}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-orange-50/70 border border-orange-200/60 p-3">
+                      <p className="text-xs font-normal text-slate-500">
+                        Gross Order Sales
+                      </p>
+                      <p className="font-mono-num mt-0.5 text-lg font-semibold text-orange-700">
+                        {formatCurrency(orderSummary.totalSales)}
+                      </p>
+                    </div>
+                    <div className="col-span-2 sm:col-span-1 rounded-xl bg-orange-50/70 border border-orange-200/60 p-3">
+                      <p className="text-xs font-normal text-slate-500">
+                        Unique SKUs
+                      </p>
+                      <p className="font-mono-num mt-0.5 text-lg font-semibold text-slate-900">
+                        {orderSummary.uniqueSkus ?? "Detected"}
+                      </p>
+                    </div>
                   </div>
                 </div>
               )}
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-orange-200/60">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-orange-300/80 px-3 py-1 text-xs font-medium text-orange-700">
+                    Step 2 of 4 â€¢ Settlement Report
+                  </span>
+                  <h2 className="mt-2 text-2xl font-semibold text-slate-900">
+                    Upload Amazon Settlement Sheet (.xlsx, .csv, .txt)
+                  </h2>
+                  <p className="mt-1 text-xs sm:text-sm font-normal text-slate-600">
+                    Provide your Amazon Payment / Settlement report (Excel .xlsx, .xls, .csv, or .txt, max 25MB)
+                  </p>
+                </div>
+                <button
+                  onClick={() => setStep(1)}
+                  className="self-start inline-flex items-center gap-1.5 rounded-xl bg-white border border-orange-200 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-orange-50"
+                >
+                  <ArrowLeftIcon className="w-3.5 h-3.5" />
+                  <span>Back to Step 1</span>
+                </button>
+              </div>
+
+              <label
+                htmlFor="settlement-file-input"
+                className="block group cursor-pointer rounded-3xl border-2 border-dashed border-orange-300 bg-white/85 p-10 text-center transition hover:border-orange-500 hover:bg-white"
+              >
+                <input
+                  id="settlement-file-input"
+                  type="file"
+                  accept=".csv,.txt,.xlsx,.xls"
+                  onChange={(e) => setPaymentFile(e.target.files[0])}
+                  className="hidden"
+                />
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/20 transition group-hover:scale-105">
+                  <CloudUploadIcon className="w-8 h-8" />
+                </div>
+                <p className="mt-4 text-base font-semibold text-slate-900">
+                  {paymentFile
+                    ? paymentFile.name
+                    : "Click to select your Settlement / Payment Report (.xlsx, .csv, .txt)"}
+                </p>
+                <p className="mt-1 text-xs font-normal text-slate-500">
+                  {paymentFile
+                    ? `Selected file size: ${(paymentFile.size / 1024).toFixed(1)} KB`
+                    : "Supports Amazon Date Range / Settlement Excel (.xlsx, .xls) or CSV â€¢ Max 25MB"}
+                </p>
+                <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-medium text-orange-700">
+                  <DocumentCsvIcon className="w-4 h-4" />
+                  <span>
+                    {paymentFile
+                      ? "Change Settlement File"
+                      : "Browse Settlement File (.xlsx, .csv, .txt)"}
+                  </span>
+                </div>
+              </label>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <p className="text-xs font-normal text-slate-600">
+                  Automatically detects unique SKUs and pre-fills saved unit costs.
+                </p>
+                <button
+                  onClick={handlePaymentUpload}
+                  disabled={!paymentFile || loading}
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 px-6 py-3 text-xs sm:text-sm font-medium text-white shadow-md shadow-orange-500/20 disabled:opacity-50"
+                >
+                  <span>
+                    {loading
+                      ? "Processing Settlementâ€¦"
+                      : "Process & Enter SKU Costs"}
+                  </span>
+                  <ArrowRightIcon className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-          </div>
+          </section>
         )}
-      </div>
+
+        {/* STEP 3: SKU COST MANAGEMENT */}
+        {step === 3 && (
+          <section className="saas-warm-panel max-w-4xl mx-auto p-6 sm:p-8">
+            <div className="relative z-10 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-orange-200/60">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-orange-300/80 px-3 py-1 text-xs font-semibold text-orange-700">
+                    Step 3 of 4 â€¢ SKU Cost Inputs
+                  </span>
+                  <h2 className="mt-2 text-2xl font-bold text-slate-900 tracking-tight">
+                    Enter Purchase Cost (COGS) per SKU
+                  </h2>
+                  <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                    Provide unit manufacturing or landing cost for each product to calculate true net profit and ROI
+                  </p>
+                </div>
+                <span className="self-start sm:self-center rounded-full border border-orange-300 bg-white px-4 py-1.5 text-xs font-bold text-orange-800 shadow-xs">
+                  {skus.length} Unique SKUs Detected
+                </span>
+              </div>
+
+              {/* Quick Bulk Action Bar */}
+              <div className="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-slate-700">Quick Fill:</span>
+                  <div className="flex items-center rounded-lg border border-orange-200 bg-white overflow-hidden shadow-2xs">
+                    <span className="px-2.5 text-orange-600 font-bold bg-orange-50/80 border-r border-orange-100 py-1">
+                      â‚¹
+                    </span>
+                    <input
+                      type="number"
+                      placeholder="e.g. 150"
+                      value={bulkCost}
+                      onChange={(e) => setBulkCost(e.target.value)}
+                      className="w-24 px-2 py-1 text-xs font-medium text-slate-800 outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!bulkCost) return;
+                      const updated = { ...skuCosts };
+                      skus.forEach((s) => {
+                        if (!updated[s] || Number(updated[s]) === 0) {
+                          updated[s] = bulkCost;
+                        }
+                      });
+                      setSkuCosts(updated);
+                    }}
+                    className="px-3 py-1 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-semibold shadow-2xs transition-colors cursor-pointer"
+                  >
+                    Apply to Empty
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cleared = {};
+                    skus.forEach((s) => {
+                      cleared[s] = "";
+                    });
+                    setSkuCosts(cleared);
+                  }}
+                  className="text-slate-500 hover:text-rose-600 font-medium underline transition-colors cursor-pointer"
+                >
+                  Clear All
+                </button>
+              </div>
+
+              {/* SKU List Cards */}
+              <div className="rounded-2xl border border-orange-200/80 bg-white shadow-xs divide-y divide-slate-100 overflow-hidden">
+                {skus.length > 0 ? (
+                  skus.map((sku, idx) => {
+                    const meta = skuMetadata.find((m) => m.sku === sku);
+                    const prodName = meta?.productName || "Product " + sku;
+                    const asin = meta?.asin;
+                    const ordersCount = meta?.orderCount;
+
+                    return (
+                      <div
+                        key={sku}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-6 sm:py-4 hover:bg-orange-50/40 transition-colors"
+                      >
+                        {/* Left: Index + SKU info + Product title + ASIN */}
+                        <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-xs font-bold text-orange-800 mt-0.5">
+                            {idx + 1}
+                          </span>
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-bold text-slate-900 tracking-tight">
+                                {sku}
+                              </span>
+                              {asin && asin !== "N/A" && (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100/80 text-orange-700 border border-orange-200/60">
+                                  ASIN: {asin}
+                                </span>
+                              )}
+                              {ordersCount !== undefined && ordersCount > 0 && (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                  {ordersCount} Orders
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-500 line-clamp-1 leading-snug">
+                              {prodName}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Right: Modern Prefix Input Group */}
+                        <div className="shrink-0 w-full sm:w-52">
+                          <div className="flex items-center rounded-xl border border-orange-200 bg-white shadow-2xs focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-500/20 transition-all overflow-hidden">
+                            <span className="flex items-center justify-center px-3.5 text-xs font-bold text-orange-600 bg-orange-50/70 border-r border-orange-100 py-2.5 select-none">
+                              â‚¹
+                            </span>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              value={skuCosts[sku] ?? ""}
+                              onChange={(e) =>
+                                setSkuCosts({ ...skuCosts, [sku]: e.target.value })
+                              }
+                              placeholder="0.00"
+                              className="w-full bg-transparent px-3.5 py-2 text-sm font-semibold text-slate-900 outline-none placeholder:text-slate-300"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="p-10 text-center text-sm font-normal text-slate-500">
+                    No SKUs detected in uploaded files. Please verify your Order &amp; Settlement sheets.
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <button
+                  onClick={() => setStep(2)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-orange-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-orange-50 cursor-pointer"
+                >
+                  <ArrowLeftIcon className="w-3.5 h-3.5" />
+                  <span>Back to Step 2</span>
+                </button>
+                <button
+                  onClick={handleSkuCostSubmit}
+                  disabled={loading}
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 px-7 py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-orange-500/20 disabled:opacity-50 cursor-pointer"
+                >
+                  <span>
+                    {loading
+                      ? "Generating P&L Reportâ€¦"
+                      : "Generate Final Profit Report"}
+                  </span>
+                  <ArrowRightIcon className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* STEP 4: DETAILED PROFIT REPORT */}
+        {step === 4 && reportData && (
+          <section id="reports">
+            <DetailedProfitReport
+              reportData={reportData}
+              orderFileName={orderFile?.name || orderSummary?.fileName}
+              settlementFileName={paymentFile?.name}
+              downloadReport={downloadReport}
+              onStartOver={() => {
+                setOrderFile(null);
+                setOrderSummary(null);
+                setPaymentFile(null);
+                setReportData(null);
+                setSkus([]);
+                setSkuCosts({});
+                backToWorkspace();
+              }}
+            />
+          </section>
+        )}
+
+        {/* WORKSPACE SETTINGS / FOOTER CARD */}
+        {!isInsideTool && (
+          <section id="settings" className="saas-inner-card p-6 sm:p-7">
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Seller Workspace &amp; Data Privacy
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm font-normal text-slate-600">
+                  Your Amazon Order, Settlement, and SKU cost records are stored in your local workspace database for instant re-calculation.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  onClick={() => navigate("/profit-calculator")}
+                  className="rounded-xl border border-orange-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:border-orange-400 hover:text-orange-600"
+                >
+                  Unit Fee Calculator
+                </button>
+                <button
+                  onClick={() => navigate("/pricing")}
+                  className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-orange-600"
+                >
+                  View Subscription Plans
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* FOOTER */}
+        <footer className="pt-6 pb-8 text-center text-xs font-normal text-slate-500">
+          Engineered by{" "}
+          <a
+            href="https://www.ritman.tech/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-orange-700 hover:underline"
+          >
+            Ritman Digital
+          </a>{" "}
+          • Backed by{" "}
+          <a
+            href="https://www.omniqorpltd.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-orange-700 hover:underline"
+          >
+            OMNIQOR Private Limited
+          </a>{" "}
+          • © 2026 Ecom Analytics
+        </footer>
+      </main>
     </div>
   );
 }
+
+

@@ -1,67 +1,261 @@
-
-
-import { Link, useNavigate } from "react-router-dom";
-import { logout } from "../utils/auth";
 import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { isLoggedIn, logout } from "../utils/auth";
+import {
+  LogoutIcon,
+  MenuIcon,
+  CloseIcon,
+  ArrowRightIcon,
+} from "./Icons";
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const authenticated = isLoggedIn();
+  const userEmail =
+    typeof window !== "undefined" ? localStorage.getItem("userEmail") : null;
+
+  const navItems = authenticated
+    ? [
+        { to: "/", label: "Home", match: (loc) => loc.pathname === "/" },
+        {
+          to: "/dashboard",
+          label: "Workspace",
+          state: { resetWorkspace: true },
+          match: (loc) =>
+            loc.pathname === "/dashboard" && !loc.search.includes("tool="),
+        },
+        {
+          to: "/dashboard?tool=profit-analysis",
+          label: "Profit Analysis",
+          state: { openProfitAnalysis: true },
+          match: (loc) =>
+            loc.pathname === "/dashboard" &&
+            loc.search.includes("tool=profit-analysis"),
+        },
+        {
+          to: "/profit-calculator",
+          label: "Calculator",
+          match: (loc) => loc.pathname === "/profit-calculator",
+        },
+        {
+          to: "/services",
+          label: "Services",
+          match: (loc) => loc.pathname === "/services",
+        },
+        {
+          to: "/pricing",
+          label: "Pricing",
+          match: (loc) => loc.pathname === "/pricing",
+        },
+        {
+          to: "/contact",
+          label: "Contact",
+          match: (loc) => loc.pathname === "/contact",
+        },
+      ]
+    : [
+        { to: "/", label: "Home", match: (loc) => loc.pathname === "/" },
+        {
+          to: "/services",
+          label: "Services",
+          match: (loc) => loc.pathname === "/services",
+        },
+        {
+          to: "/pricing",
+          label: "Pricing",
+          match: (loc) => loc.pathname === "/pricing",
+        },
+        {
+          to: "/about",
+          label: "About",
+          match: (loc) => loc.pathname === "/about",
+        },
+        {
+          to: "/contact",
+          label: "Contact",
+          match: (loc) => loc.pathname === "/contact",
+        },
+        {
+          to: "/profit-calculator",
+          label: "Calculator",
+          match: (loc) => loc.pathname === "/profit-calculator",
+        },
+      ];
 
   const handleLogout = () => {
     logout();
     localStorage.removeItem("userEmail");
+    setMobileMenuOpen(false);
     navigate("/login");
   };
 
   return (
-    <nav className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 shadow-lg border-b border-slate-700 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <Link to="/" className="flex items-center space-x-2">
-            <img src="/logo.png" alt="DayHom Logo" className="w-10 h-10 rounded-lg object-contain" />
-            <span className="text-xl font-bold text-white">DayHom Digital</span>
+    <header className="sticky top-0 z-50 border-b border-orange-200/60 bg-white/95 backdrop-blur-xl">
+      <div className="mx-auto max-w-[1400px] px-3 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
+          {/* Brand Logo */}
+          <Link
+            to={authenticated ? "/dashboard" : "/"}
+            state={{ resetWorkspace: true }}
+            className="flex items-center group shrink-0 py-1"
+            title="Ecom Analytics — Amazon Seller Profit Analytics"
+          >
+            <img
+              src="/ecom-analytics-logo-horizontal.png"
+              alt="Ecom Analytics — Amazon Seller Profit Analytics"
+              className="h-9 sm:h-10 w-auto max-w-[180px] sm:max-w-[210px] object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+            />
           </Link>
 
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden text-slate-300 hover:text-white"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+          {/* Center Pill Navigation */}
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full border border-orange-200/70 bg-orange-50/60 p-1 shrink-0">
+            {navItems.map((item) => {
+              const isActive = item.match(location);
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  state={item.state}
+                  className={`whitespace-nowrap shrink-0 rounded-full px-2.5 xl:px-3.5 py-1.5 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
+                      : "text-slate-600 hover:text-orange-600 hover:bg-white/60"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
 
-          <div className={`hidden md:flex items-center space-x-8`}>
-            <Link to="/" className="text-slate-300 hover:text-white font-medium transition">
-              Dashboard
-            </Link>
-            <button
-              onClick={handleLogout}
-              className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition"
-            >
-              Logout
-            </button>
+          {/* Right Action Area */}
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            {authenticated ? (
+              <>
+                {userEmail && (
+                  <Link
+                    to="/dashboard"
+                    state={{ resetWorkspace: true }}
+                    title="Go to Seller Workspace"
+                    className="hidden xl:flex items-center gap-2 rounded-full border border-orange-200/80 bg-orange-50/50 pl-2 pr-3 py-1 hover:border-orange-300 transition"
+                  >
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-orange-500 to-amber-500 text-xs font-semibold text-white uppercase">
+                      {userEmail[0]}
+                    </div>
+                    <span className="text-xs font-medium text-slate-700 max-w-[130px] truncate">
+                      {userEmail}
+                    </span>
+                  </Link>
+                )}
+                <Link
+                  to="/dashboard"
+                  state={{ resetWorkspace: true }}
+                  className="btn-shimmer inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2 text-xs font-medium text-white shadow-sm shadow-orange-500/20 hover:from-orange-600 hover:to-amber-600"
+                >
+                  <span>All Tools</span>
+                  <ArrowRightIcon className="w-3.5 h-3.5" />
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-slate-800"
+                >
+                  <LogoutIcon className="w-3.5 h-3.5" />
+                  <span>Logout</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="rounded-full border border-orange-200/80 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:border-orange-400 hover:text-orange-600"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  className="btn-shimmer inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2 text-xs font-medium text-white shadow-sm shadow-orange-500/20 hover:from-orange-600 hover:to-amber-600"
+                >
+                  <span>Start Free Trial</span>
+                  <ArrowRightIcon className="w-3.5 h-3.5" />
+                </Link>
+              </>
+            )}
           </div>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            className="rounded-xl border border-orange-200 bg-orange-50/60 p-2 text-slate-700 lg:hidden"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
         </div>
 
+        {/* Mobile Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden pb-4 space-y-2">
-            <Link
-              to="/"
-              className="block text-slate-300 hover:text-white font-medium transition px-3 py-2 rounded-lg hover:bg-slate-700"
-            >
-              Dashboard
-            </Link>
-            <button
-              onClick={handleLogout}
-              className="w-full text-left px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition"
-            >
-              Logout
-            </button>
+          <div className="space-y-1.5 border-t border-orange-100 py-4 lg:hidden">
+            {navItems.map((item) => {
+              const isActive = item.match(location);
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  state={item.state}
+                  className={`block rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                    isActive
+                      ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white"
+                      : "text-slate-700 hover:bg-orange-50 hover:text-orange-600"
+                  }`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <div className="pt-2 space-y-2 border-t border-orange-100 mt-2">
+              {authenticated ? (
+                <>
+                  <Link
+                    to="/dashboard"
+                    state={{ resetWorkspace: true }}
+                    className="block rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-3.5 py-2.5 text-center text-sm font-medium text-white"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Seller Workspace (All Tools)
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2.5 text-sm font-medium text-white"
+                  >
+                    <LogoutIcon className="w-4 h-4" />
+                    <span>Logout</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="block rounded-xl border border-orange-200 bg-white px-3.5 py-2.5 text-center text-sm font-medium text-slate-700"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="block rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-3.5 py-2.5 text-center text-sm font-medium text-white"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Start Free Trial
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         )}
       </div>
-    </nav>
+    </header>
   );
 }

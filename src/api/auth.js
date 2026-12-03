@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
 const authClient = axios.create({
     baseURL: `${API_BASE_URL}/api/auth`,
@@ -49,7 +49,7 @@ export const register = async (data) => {
 
 export const login = async (data) => {
     const res = await authClient.post("/login", data);
-    return res.data;
+    return res.data?.data || res.data;
 };
 
 export const setToken = (token) => {
@@ -57,11 +57,15 @@ export const setToken = (token) => {
 };
 
 export const getToken = () => {
-    return localStorage.getItem("token");
+    const token = localStorage.getItem("token");
+    if (!token || token === "undefined" || token === "null") {
+        return null;
+    }
+    return token;
 };
 
 export const isLoggedIn = () => {
-    return !!localStorage.getItem("token");
+    return !!getToken();
 };
 
 export const logout = () => {
