@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { isLoggedIn, logout } from "../utils/auth";
+import { isLoggedIn, isAdmin, logout } from "../utils/auth";
 import {
   LogoutIcon,
   MenuIcon,
@@ -134,6 +134,14 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-2.5 shrink-0">
             {authenticated ? (
               <>
+                {isAdmin() && (
+                  <Link
+                    to="/admin"
+                    className="rounded-full border border-cyan-500/40 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-cyan-300 hover:bg-slate-800 transition"
+                  >
+                    Admin Console
+                  </Link>
+                )}
                 {userEmail && (
                   <Link
                     to="/dashboard"

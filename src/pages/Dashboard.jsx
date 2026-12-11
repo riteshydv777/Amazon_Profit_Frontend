@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { getToken, logout } from "../utils/auth";
+import { getToken, logout, getUserAccess } from "../utils/auth";
+import { fetchCurrentUser } from "../api/auth";
 import axios from "axios";
 import DetailedProfitReport from "./DetailedProfitReport";
 import DashboardNavbar from "../components/DashboardNavbar";
@@ -42,10 +43,24 @@ export default function Dashboard() {
   const [bulkCost, setBulkCost] = useState("");
   const [reportData, setReportData] = useState(null);
   const [message, setMessage] = useState("");
+  const [accessInfo, setAccessInfo] = useState(() => getUserAccess());
 
   useEffect(() => {
     const email = localStorage.getItem("userEmail");
     if (email) setUserName(email.split("@")[0]);
+    fetchCurrentUser()
+      .then((profile) => {
+        if (profile) {
+          setAccessInfo({
+            planName: profile.planName,
+            freeAccessUntil: profile.freeAccessUntil,
+            freeAccessActive: profile.freeAccessActive,
+            remainingDays: profile.remainingDays,
+            remainingHours: profile.remainingHours,
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Synchronize header navigation clicks, query params, and browser back/forward buttons
@@ -432,9 +447,13 @@ export default function Dashboard() {
                 </span>
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-slate-900">
-                    Pro Seller Trial Active â€”{" "}
+                    {accessInfo?.planName || "Pro Seller Trial"} —{" "}
                     <span className="text-orange-700 font-semibold">
-                      7 days remaining
+                      {accessInfo?.remainingDays === -1
+                        ? "Unlimited Admin Access"
+                        : accessInfo?.freeAccessActive
+                        ? `${accessInfo.remainingDays} day${accessInfo.remainingDays === 1 ? "" : "s"} (${accessInfo.remainingHours}h) remaining`
+                        : "Free Trial Active"}
                     </span>
                   </p>
                   <p className="text-xs font-normal text-slate-600">

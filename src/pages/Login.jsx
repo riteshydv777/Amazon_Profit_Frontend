@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { login, setToken, checkHealth } from "../api/auth";
+import { login, checkHealth } from "../api/auth";
 import Navbar from "../components/Navbar";
 import {
   ShieldCheckIcon,
@@ -19,18 +19,30 @@ const Login = () => {
       : ""
   );
   const [loading, setLoading] = useState(false);
-  const [healthStatus, setHealthStatus] = useState(null);
+  const [healthStatus, setHealthStatus] = useState({ status: "checking", attempt: 0 });
 
   useEffect(() => {
+    let cancelled = false;
     const testConnection = async () => {
       try {
-        const health = await checkHealth();
-        setHealthStatus({ status: "connected", data: health });
+        const health = await checkHealth((state, data, attempt) => {
+          if (!cancelled) {
+            setHealthStatus({ status: state, data, attempt });
+          }
+        });
+        if (!cancelled) {
+          setHealthStatus({ status: "connected", data: health });
+        }
       } catch (err) {
-        setHealthStatus({ status: "error", message: err.message });
+        if (!cancelled) {
+          setHealthStatus({ status: "error", message: err?.message || "Connection failed" });
+        }
       }
     };
     testConnection();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleChange = (e) => {
@@ -45,26 +57,29 @@ const Login = () => {
     try {
       const response = await login(formData);
       const token =
-        response.token ||
-        response.accessToken ||
-        response.data?.token ||
-        response.data?.accessToken;
+        response?.token ||
+        response?.accessToken ||
+        response?.data?.token ||
+        response?.data?.accessToken;
       if (!token) {
         throw new Error(
           "Login succeeded but token was not found in the response."
         );
       }
-      setToken(token);
-      localStorage.setItem("userEmail", formData.email);
+      const role = (response?.role || "USER").toUpperCase();
       const from = location.state?.from;
       const redirectTo = from
         ? `${from.pathname}${from.search || ""}`
+        : role === "ADMIN"
+        ? "/admin"
         : "/dashboard";
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          err.message ||
+          (err.code === "ECONNABORTED"
+            ? "Server is still waking up from sleep. Please wait 15 seconds and try again."
+            : err.message) ||
           "Login failed. Please check your credentials."
       );
     } finally {
@@ -77,9 +92,8 @@ const Login = () => {
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid overflow-hidden rounded-[2rem] border border-orange-200/90 bg-white shadow-2xl shadow-orange-950/10 lg:grid-cols-[0.95fr_1.05fr]">
-          {/* Left Warm Amber SaaS Showcase Panel (No Harsh Black) */}
+          {/* Left Warm Amber SaaS Showcase Panel */}
           <div className="relative overflow-hidden border-b border-orange-200/80 bg-gradient-to-br from-[#FFF7ED] via-[#FFEDD5]/85 to-[#FED7AA]/60 p-8 sm:p-12 lg:border-b-0 lg:border-r flex flex-col justify-between">
-            {/* Soft inner ambient lights */}
             <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-orange-400/20 blur-2xl"></div>
             <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-amber-400/20 blur-2xl"></div>
 
@@ -120,27 +134,38 @@ const Login = () => {
 
             {/* Live Backend Status Pill */}
             <div className="relative z-10 mt-10 rounded-2xl border border-orange-200/90 bg-white/90 p-4 text-xs font-medium shadow-xs">
-              {healthStatus === null && (
+              {healthStatus?.status === "checking" && (
                 <div className="flex items-center gap-2 text-slate-600">
                   <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping"></span>
-                  <span>Checking backend server connectionâ€¦</span>
+                  <span>Connecting to cloud backend…</span>
+                </div>
+              )}
+              {healthStatus?.status === "waking" && (
+                <div className="flex items-center justify-between gap-2 text-amber-800">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                    Waking up cloud backend (cold start ~45s)…
+                  </span>
+                  <span className="font-mono-num text-[11px] bg-amber-100 px-2 py-0.5 rounded-full">
+                    Retry {healthStatus.attempt}/6
+                  </span>
                 </div>
               )}
               {healthStatus?.status === "connected" && (
                 <div className="flex items-center justify-between text-emerald-800">
                   <span className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                    Backend Server Online (Port 8080)
+                    Cloud Backend Online
                   </span>
                   <span className="font-mono-num text-[11px] font-medium text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">
-                    JWT Ready
+                    TiDB + JWT Ready
                   </span>
                 </div>
               )}
               {healthStatus?.status === "error" && (
-                <div className="flex items-center gap-2 text-amber-800">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
-                  <span>Backend offline â€” check port 8080</span>
+                <div className="flex items-center gap-2 text-red-700">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500"></span>
+                  <span>Backend unreachable — please retry in a few seconds</span>
                 </div>
               )}
             </div>
@@ -194,7 +219,7 @@ const Login = () => {
                   value={formData.password}
                   onChange={handleChange}
                   required
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="••••••••"
                   className="w-full rounded-2xl border border-orange-200/90 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none focus:border-orange-500"
                 />
               </div>
@@ -204,7 +229,7 @@ const Login = () => {
                 disabled={loading}
                 className="btn-shimmer w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 hover:from-orange-600 hover:to-amber-600 disabled:opacity-60"
               >
-                <span>{loading ? "Signing inâ€¦" : "Sign In to Workspace"}</span>
+                <span>{loading ? "Signing in…" : "Sign In to Workspace"}</span>
                 <ArrowRightIcon className="w-4 h-4" />
               </button>
             </form>
@@ -231,15 +256,23 @@ const Login = () => {
               </button>
             </div>
 
-            <p className="mt-6 text-xs sm:text-sm font-normal text-slate-600">
-              New to Ecom Analytics?{" "}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+              <p className="font-normal text-slate-600">
+                New to Ecom Analytics?{" "}
+                <Link
+                  to="/register"
+                  className="font-semibold text-orange-600 hover:text-orange-700"
+                >
+                  Create free account →
+                </Link>
+              </p>
               <Link
-                to="/register"
-                className="font-semibold text-orange-600 hover:text-orange-700"
+                to="/admin/login"
+                className="font-semibold text-slate-700 hover:text-orange-600 underline underline-offset-4"
               >
-                Create a free seller account â†’
+                Admin Console Login →
               </Link>
-            </p>
+            </div>
           </div>
         </div>
       </main>
@@ -248,4 +281,3 @@ const Login = () => {
 };
 
 export default Login;
-

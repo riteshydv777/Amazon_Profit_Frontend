@@ -1,10 +1,12 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import SectionHeading from "../components/SectionHeading";
 import Footer from "../components/Footer";
+import { fetchPublicPricing } from "../api/auth";
 import { CheckCircleIcon, BoltIcon, ArrowRightIcon } from "../components/Icons";
 
-const plans = [
+const fallbackPlans = [
   {
     name: "Free Trial",
     badge: "7 Days Free",
@@ -61,6 +63,24 @@ const plans = [
 ];
 
 export default function Pricing() {
+  const [plans, setPlans] = useState(fallbackPlans);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicPricing()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setPlans(data);
+        }
+      })
+      .catch(() => {
+        // Keep fallback plans silently if backend is waking up
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#FAF7F2]">
       <Navbar />
@@ -74,7 +94,7 @@ export default function Pricing() {
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {plans.map((plan) => (
             <div
-              key={plan.name}
+              key={plan.planKey || plan.name}
               className={`saas-inner-card ${
                 plan.featured ? "saas-inner-card-featured" : ""
               } p-7 flex flex-col justify-between`}
@@ -99,12 +119,12 @@ export default function Pricing() {
                     {plan.price}
                   </span>
                   <span className="text-xs font-medium text-slate-500">
-                    / {plan.period}
+                    / {plan.period || plan.periodLabel}
                   </span>
                 </div>
 
                 <ul className="mt-5 space-y-3 text-xs sm:text-sm font-normal text-slate-700">
-                  {plan.details.map((detail) => (
+                  {(plan.details || []).map((detail) => (
                     <li key={detail} className="flex items-center gap-2.5">
                       <CheckCircleIcon className="w-4 h-4 text-orange-600 shrink-0" />
                       <span>{detail}</span>

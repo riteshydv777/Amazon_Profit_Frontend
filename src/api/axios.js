@@ -1,49 +1,59 @@
 ﻿import axios from "axios";
-import { getToken, logout } from "./auth";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+import { API_BASE_URL, getToken, logout, reportClientIssue } from "./auth";
 
 const api = axios.create({
-    baseURL: API_BASE_URL,
-    timeout: 10000,
+  baseURL: API_BASE_URL,
+  timeout: 65000,
 });
 
 api.interceptors.request.use(
-    (config) => {
-        // Skip token for auth endpoints
-        if (!config.url?.includes("/api/auth")) {
-            const token = getToken();
-            if (token) {
-                config.headers = config.headers || {};
-                config.headers.Authorization = `Bearer ${token}`;
-            }
-        }
-        return config;
-    },
-    (error) => {
-        return Promise.reject(error);
+  (config) => {
+    if (!config.url?.includes("/api/auth/login") && !config.url?.includes("/api/auth/register")) {
+      const token = getToken();
+      if (token) {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
+    return config;
+  },
+  (error) => Promise.reject(error)
 );
 
 api.interceptors.response.use(
-    (response) => {
-        return response;
-    },
-    (error) => {
-        if (error.response?.status === 401) {
-            console.warn("Session invalid or expired (HTTP 401). Redirecting to login...");
-            logout();
-            localStorage.removeItem("userEmail");
-            if (
-                typeof window !== "undefined" &&
-                !window.location.pathname.includes("/login") &&
-                !window.location.pathname.includes("/register")
-            ) {
-                window.location.href = "/login?expired=true";
-            }
-        }
-        return Promise.reject(error);
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || "";
+
+    if (!url.includes("/api/diagnostics")) {
+      reportClientIssue({
+        severity: !status || status >= 500 ? "ERROR" : "WARN",
+        category: status === 401 || status === 403 ? "AUTH" : "API",
+        method: error.config?.method?.toUpperCase() || "GET",
+        path: url,
+        statusCode: status || 0,
+        message: error.response?.data?.message || error.message || "API request failed",
+        detail: `Page: ${typeof window !== "undefined" ? window.location.pathname : ""}`,
+        userEmail: typeof window !== "undefined" ? localStorage.getItem("userEmail") : null,
+      });
     }
+
+    if (status === 401) {
+      console.warn("Session invalid or expired (HTTP 401). Redirecting to login...");
+      const wasAdminPath =
+        typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+      logout();
+      if (
+        typeof window !== "undefined" &&
+        !window.location.pathname.includes("/login") &&
+        !window.location.pathname.includes("/register")
+      ) {
+        window.location.href = wasAdminPath ? "/admin/login?expired=true" : "/login?expired=true";
+      }
+    }
+    return Promise.reject(error);
+  }
 );
 
 export default api;

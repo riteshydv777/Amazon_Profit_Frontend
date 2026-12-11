@@ -48,6 +48,9 @@ export default function Footer() {
             <Link to="/contact" className="hover:text-orange-600">
               Contact
             </Link>
+            <Link to="/admin/login" className="hover:text-orange-600">
+              Admin Portal
+            </Link>
             <a
               href="https://www.omniqorpltd.com/"
               target="_blank"
