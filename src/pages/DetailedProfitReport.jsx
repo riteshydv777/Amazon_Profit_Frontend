@@ -360,32 +360,33 @@ function ReportHeader({
   };
 
   return (
-    <div className="saas-warm-panel p-5 sm:p-6">
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="space-y-1.5">
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 sm:p-7 text-white shadow-[0_20px_50px_rgba(15,23,42,0.18)] ring-1 ring-white/10">
+      <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-orange-500/20 blur-3xl" />
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-500/15 text-orange-800 border border-orange-400/30">
-              <SparklesIcon className="w-3.5 h-3.5 text-orange-600" />
-              EcomWay-Grade Reconciled Report
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-500/15 text-orange-300 ring-1 ring-orange-400/30">
+              <SparklesIcon className="w-3.5 h-3.5 text-orange-400" />
+              Reconciled Profit &amp; Loss Audit
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/80 text-slate-700 border border-orange-200/70">
-              Period: <strong className="text-slate-900">{formatDate(reportData.dateFrom)}</strong> —{" "}
-              <strong className="text-slate-900">{formatDate(reportData.dateTo)}</strong>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/[0.06] text-slate-200 ring-1 ring-white/10">
+              Period: <strong className="text-white">{formatDate(reportData.dateFrom)}</strong> —{" "}
+              <strong className="text-white">{formatDate(reportData.dateTo)}</strong>
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
             Amazon Seller Profit &amp; Settlement Analysis
           </h1>
 
-          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/70 border border-orange-200/60">
-              <DocumentCsvIcon className="w-3.5 h-3.5 text-orange-600" />
-              Orders: <strong className="text-slate-800">{orderFileName || "Orders Sheet"}</strong>
+          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-300">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] ring-1 ring-white/10">
+              <DocumentCsvIcon className="w-3.5 h-3.5 text-orange-400" />
+              Orders: <strong className="text-white">{orderFileName || "Orders Sheet"}</strong>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/70 border border-orange-200/60">
-              <DocumentCsvIcon className="w-3.5 h-3.5 text-amber-600" />
-              Payments: <strong className="text-slate-800">{settlementFileName || "Settlement Sheet"}</strong>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] ring-1 ring-white/10">
+              <DocumentCsvIcon className="w-3.5 h-3.5 text-amber-400" />
+              Payments: <strong className="text-white">{settlementFileName || "Settlement Sheet"}</strong>
             </span>
           </div>
         </div>
@@ -394,7 +395,7 @@ function ReportHeader({
           {downloadReport && (
             <button
               onClick={downloadReport}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm hover:from-orange-600 hover:to-amber-600 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25 hover:from-orange-600 hover:to-amber-600 transition-all cursor-pointer"
             >
               <DownloadIcon className="w-3.5 h-3.5" />
               Export PDF
@@ -402,21 +403,21 @@ function ReportHeader({
           )}
           <button
             onClick={handleExportSkuCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/90 text-slate-800 border border-orange-200/80 hover:bg-orange-50 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.08] text-white ring-1 ring-white/15 hover:bg-white/15 transition-all cursor-pointer"
           >
-            <DocumentCsvIcon className="w-3.5 h-3.5 text-orange-600" />
+            <DocumentCsvIcon className="w-3.5 h-3.5 text-orange-400" />
             Export CSV
           </button>
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/90 text-slate-800 border border-orange-200/80 hover:bg-orange-50 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.08] text-white ring-1 ring-white/15 hover:bg-white/15 transition-all cursor-pointer"
           >
-            <PrinterIcon className="w-3.5 h-3.5 text-slate-600" />
+            <PrinterIcon className="w-3.5 h-3.5 text-slate-300" />
             Print
           </button>
           <button
             onClick={onStartOver}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/90 text-orange-700 border border-orange-300/80 hover:bg-orange-100/60 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-orange-500/15 text-orange-300 ring-1 ring-orange-400/30 hover:bg-orange-500 hover:text-white transition-all cursor-pointer"
           >
             <RefreshIcon className="w-3.5 h-3.5" />
             New Analysis
@@ -487,45 +488,56 @@ function KpiStrip({
   ];
 
   const toneStyles = {
-    orange: "bg-gradient-to-br from-white via-orange-50/40 to-amber-50/50 border-orange-200/80",
-    amber: "bg-gradient-to-br from-white via-amber-50/40 to-orange-50/40 border-amber-200/80",
-    rose: "bg-gradient-to-br from-white via-rose-50/35 to-orange-50/30 border-rose-200/70",
-    slate: "bg-gradient-to-br from-white via-slate-50/60 to-orange-50/25 border-slate-200/80",
-    emerald: "bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 border-emerald-300/80 ring-1 ring-emerald-400/20",
-    red: "bg-gradient-to-br from-rose-50/70 via-white to-red-50/50 border-rose-300/80 ring-1 ring-rose-400/20",
+    orange: "bg-white border-slate-200/90",
+    amber: "bg-white border-slate-200/90",
+    rose: "bg-white border-slate-200/90",
+    slate: "bg-white border-slate-200/90",
+    emerald: "bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border-slate-800 text-white ring-1 ring-white/10",
+    red: "bg-gradient-to-br from-rose-950 via-slate-950 to-slate-950 border-rose-800 text-white ring-1 ring-rose-500/20",
+  };
+
+  const accentBar = {
+    orange: "bg-orange-500",
+    amber: "bg-amber-500",
+    rose: "bg-rose-500",
+    slate: "bg-slate-700",
+    emerald: "bg-emerald-400",
+    red: "bg-rose-400",
   };
 
   const badgeStyles = {
-    orange: "bg-orange-100/80 text-orange-800",
-    amber: "bg-amber-100/80 text-amber-800",
-    rose: "bg-rose-100/80 text-rose-800",
+    orange: "bg-orange-50 text-orange-800 ring-1 ring-orange-200",
+    amber: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+    rose: "bg-rose-50 text-rose-800 ring-1 ring-rose-200",
     slate: "bg-slate-100 text-slate-700",
-    emerald: "bg-emerald-100 text-emerald-800 font-bold",
-    red: "bg-rose-100 text-rose-800 font-bold",
+    emerald: "bg-emerald-500/20 text-emerald-300 font-bold ring-1 ring-emerald-400/30",
+    red: "bg-rose-500/20 text-rose-300 font-bold ring-1 ring-rose-400/30",
   };
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
       {cards.map((c) => {
         const Icon = c.icon;
+        const isDark = c.tone === "emerald" || c.tone === "red";
         return (
           <div
             key={c.title}
-            className={`rounded-2xl border p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${toneStyles[c.tone]}`}
+            className={`relative overflow-hidden rounded-2xl border p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${toneStyles[c.tone]}`}
           >
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+            <span className={`absolute inset-x-0 top-0 h-1 ${accentBar[c.tone]}`} />
+            <div className="flex items-center justify-between gap-2 mb-2 pt-0.5">
+              <span className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-slate-300" : "text-slate-500"}`}>
                 {c.title}
               </span>
-              <span className="w-7 h-7 rounded-lg bg-orange-500/10 text-orange-600 flex items-center justify-center">
+              <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${isDark ? "bg-white/10 text-emerald-300" : "bg-orange-500/10 text-orange-600"}`}>
                 <Icon className="w-4 h-4" />
               </span>
             </div>
-            <div className="text-lg sm:text-xl font-bold text-slate-900 tabular-nums tracking-tight">
+            <div className={`text-lg sm:text-xl font-black tabular-nums tracking-tight ${isDark ? (c.tone === "emerald" ? "text-emerald-400" : "text-rose-400") : "text-slate-900"}`}>
               {c.value}
             </div>
-            <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-200/60">
-              <span className="text-[11px] font-medium text-slate-600 truncate">
+            <div className={`flex items-center justify-between gap-2 mt-2.5 pt-2 border-t ${isDark ? "border-white/10" : "border-slate-100"}`}>
+              <span className={`text-[11px] font-medium truncate ${isDark ? "text-slate-300" : "text-slate-500"}`}>
                 {c.sub}
               </span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${badgeStyles[c.tone]}`}>
@@ -544,8 +556,8 @@ function KpiStrip({
    ========================================================================== */
 function SectionTabs({ activeTab, setActiveTab, badges }) {
   return (
-    <div className="sticky top-16 z-30 bg-[#fffaf5]/95 backdrop-blur-md py-2 border-b border-orange-200/60">
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+    <div className="sticky top-16 z-30 py-2">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-md p-1.5 shadow-sm">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -554,18 +566,18 @@ function SectionTabs({ activeTab, setActiveTab, badges }) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
-                  : "bg-white/80 text-slate-700 hover:bg-orange-50 hover:text-orange-700 border border-orange-200/60"
+                  ? "bg-slate-900 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-orange-50 hover:text-orange-700"
               }`}
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
               {badge !== undefined && badge > 0 && (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                    active ? "bg-white/25 text-white" : "bg-orange-100 text-orange-800"
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+                    active ? "bg-orange-500 text-white" : "bg-slate-100 text-slate-700"
                   }`}
                 >
                   {badge}

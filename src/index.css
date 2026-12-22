@@ -293,9 +293,79 @@ body {
   .report-rise,
   .report-bar,
   .report-fade,
-  .report-gauge {
+  .report-gauge,
+  .hero-float,
+  .hero-float-slow,
+  .hero-rise-1,
+  .hero-rise-2,
+  .hero-rise-3,
+  .hero-rise-4,
+  .ritron-orbit-slow,
+  .ritron-hud-enter,
+  .ritron-wave-bar,
+  .ritron-sonar-ring,
+  .ritron-orb-core,
+  .ritron-orb-ring,
+  .ritron-floating-in {
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   HOME HERO MOTION — SMOOTH GPU-ACCELERATED ANIMATIONS
+   ========================================================================== */
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes heroFloatSlow {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(6px) translateX(-4px); }
+}
+
+@keyframes heroStaggerUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-float {
+  animation: heroFloat 5.5s ease-in-out infinite;
+}
+
+.hero-float-slow {
+  animation: heroFloatSlow 6.5s ease-in-out infinite;
+}
+
+.hero-rise-1 {
+  animation: heroStaggerUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+.hero-rise-2 {
+  animation: heroStaggerUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+.hero-rise-3 {
+  animation: heroStaggerUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+.hero-rise-4 {
+  animation: heroStaggerUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+}
+
+@keyframes ritronOrbitSlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.ritron-orbit-slow {
+  animation: ritronOrbitSlow 18s linear infinite;
 }
 
 /* ==========================================================================
@@ -448,4 +518,127 @@ body {
 
 .splash-progress-bar {
   animation: splashProgressFill 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================================
+   RITRON JARVIS HUD & VOICE WAVEFORM ANIMATIONS
+   ========================================================================== */
+@keyframes ritronWavePulse {
+  0%, 100% { transform: scaleY(0.28); opacity: 0.55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes ritronSonarRing {
+  0% { transform: scale(0.86); opacity: 0.75; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+
+@keyframes ritronHudAppear {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ritron-hud-enter {
+  animation: ritronHudAppear 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ritron-wave-bar {
+  transform-origin: center;
+  animation: ritronWavePulse 0.85s ease-in-out infinite;
+}
+
+.ritron-sonar-ring {
+  animation: ritronSonarRing 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* ==========================================================================
+   APPLE VISIONOS x JARVIS TRANSPARENT GLASSMORPHISM SYSTEM (WARM IVORY)
+   ========================================================================== */
+.ritron-ambient-canvas {
+  background:
+    radial-gradient(65% 58% at 14% 18%, rgba(251, 146, 60, 0.42) 0%, rgba(253, 186, 116, 0.16) 45%, transparent 75%),
+    radial-gradient(58% 55% at 86% 14%, rgba(186, 230, 253, 0.58) 0%, rgba(224, 242, 254, 0.25) 48%, transparent 75%),
+    radial-gradient(62% 58% at 48% 52%, rgba(253, 186, 116, 0.44) 0%, rgba(254, 215, 170, 0.20) 52%, transparent 80%),
+    radial-gradient(54% 56% at 82% 84%, rgba(249, 115, 22, 0.36) 0%, rgba(253, 186, 116, 0.16) 50%, transparent 76%),
+    radial-gradient(50% 50% at 12% 86%, rgba(191, 219, 254, 0.48) 0%, transparent 72%),
+    linear-gradient(135deg, #FBF2E6 0%, #F7EBDD 45%, #F2EDE8 75%, #FBEBD9 100%);
+}
+
+.glass-panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 249, 242, 0.62) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 12px 36px rgba(120, 62, 18, 0.085),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 18px rgba(255, 255, 255, 0.32);
+  border-radius: 24px;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, background 0.28s ease;
+}
+
+.glass-panel-elevated {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 246, 236, 0.68) 55%, rgba(248, 251, 255, 0.70) 100%);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 24px 56px -12px rgba(120, 58, 15, 0.14),
+    0 8px 26px -6px rgba(249, 115, 22, 0.18),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 24px rgba(255, 237, 213, 0.35);
+  border-radius: 26px;
+}
+
+.glass-spotlight-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 246, 234, 0.46) 100%);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1.5px solid rgba(251, 146, 60, 0.65);
+  box-shadow:
+    0 22px 54px -10px rgba(234, 88, 12, 0.22),
+    0 0 34px rgba(251, 146, 60, 0.18),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+  border-radius: 26px;
+}
+
+.ritron-3d-sphere {
+  background: radial-gradient(circle at 34% 30%, rgba(255, 252, 240, 0.95) 0%, rgba(253, 186, 116, 0.92) 26%, rgba(249, 115, 22, 0.92) 62%, rgba(194, 65, 12, 0.95) 100%);
+  box-shadow:
+    0 18px 42px -6px rgba(249, 115, 22, 0.45),
+    0 0 36px rgba(251, 191, 36, 0.35),
+    inset 0 -10px 22px rgba(154, 52, 18, 0.42),
+    inset 0 8px 18px rgba(255, 255, 255, 0.65);
+}
+
+.glass-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.64) 100%);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 4px 14px rgba(90, 48, 16, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+@keyframes ritronOrbBreathe {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.28)); }
+  50% { transform: scale(1.045); filter: drop-shadow(0 0 24px rgba(249, 115, 22, 0.44)); }
+}
+
+@keyframes ritronFloatingIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ritron-orb-core {
+  animation: ritronOrbBreathe 3.8s ease-in-out infinite;
+}
+
+.ritron-orb-ring {
+  animation: ritronOrbitSlow 14s linear infinite;
+}
+
+.ritron-floating-in {
+  animation: ritronFloatingIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

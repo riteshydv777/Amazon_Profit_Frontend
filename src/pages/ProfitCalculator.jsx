@@ -239,33 +239,36 @@ export default function ProfitCalculator() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2]">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(251,146,60,0.10),_transparent_45%),linear-gradient(to_bottom_right,_#FAF8F5,_#F6F3ED)] text-slate-900">
       <Navbar />
-      <main className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
-        {/* Hero Header */}
-        <div className="saas-warm-panel p-7 sm:p-9">
+      <main className="mx-auto flex max-w-7xl flex-col gap-7 px-4 py-8 sm:px-6 lg:px-8">
+        {/* Executive Dark-Slate Hero Header */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-7 sm:p-9 text-white shadow-[0_20px_50px_rgba(15,23,42,0.18)] ring-1 ring-white/10">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-orange-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-amber-500/10 blur-3xl" />
+
           <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-orange-300/70 bg-white/90 px-3.5 py-1 text-xs font-medium text-orange-800 shadow-sm">
-                <SparklesIcon className="w-3.5 h-3.5 text-orange-500" />
+              <span className="inline-flex items-center gap-2 rounded-full bg-orange-500/15 px-3.5 py-1 text-xs font-semibold text-orange-300 ring-1 ring-orange-400/30">
+                <SparklesIcon className="w-3.5 h-3.5 text-orange-400" />
                 Ecom Analytics • Live Fee Simulator
               </span>
-              <h1 className="mt-3.5 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+              <h1 className="mt-3.5 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
                 Amazon Profit &amp; Fee Calculator
               </h1>
-              <p className="mt-2.5 text-sm sm:text-base font-normal text-slate-600 leading-relaxed">
+              <p className="mt-2.5 text-sm sm:text-base font-normal text-slate-300 leading-relaxed">
                 Simulate referral commissions, closing fee slabs, weight-based Easy Ship / FBA shipping rates, 18% GST, packaging, PPC ads, and exact break-even pricing.
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-2xl border border-orange-200/80 bg-white/85 px-4 py-3 text-xs font-medium text-slate-700 shadow-sm">
-              <ShieldCheckIcon className="w-4 h-4 text-orange-500" />
+            <div className="inline-flex items-center gap-2 rounded-2xl bg-white/[0.06] px-4 py-3 text-xs font-semibold text-emerald-300 ring-1 ring-white/10 backdrop-blur">
+              <ShieldCheckIcon className="w-4 h-4 text-emerald-400" />
               <span>Synced with Amazon India Fee Slabs</span>
             </div>
           </div>
 
           {/* 1-Click Seller SKU Presets */}
-          <div className="relative z-10 mt-6 pt-5 border-t border-orange-200/60 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600 mr-1">
+          <div className="relative z-10 mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1.5">
               Quick Sample SKUs:
             </span>
             {QUICK_PRESETS.map((preset) => (
@@ -273,7 +276,7 @@ export default function ProfitCalculator() {
                 key={preset.label}
                 type="button"
                 onClick={() => handleApplyPreset(preset)}
-                className="rounded-xl border border-orange-200/80 bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700 transition shadow-2xs"
+                className="rounded-xl bg-white/[0.07] px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-white/10 hover:bg-orange-500 hover:text-white hover:ring-orange-400 transition"
               >
                 {preset.label}
               </button>

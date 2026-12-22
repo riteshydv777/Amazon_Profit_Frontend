@@ -65,7 +65,7 @@ export default function Register() {
             <div className="relative z-10">
               <span className="inline-flex items-center gap-2 rounded-full border border-orange-300/90 bg-white/95 px-3.5 py-1 text-xs font-medium tracking-wide text-orange-900 shadow-xs">
                 <SparklesIcon className="w-3.5 h-3.5 text-orange-600" />
-                7-Day Free Seller Trial
+                3-Day Free Seller Trial
               </span>
               <h1 className="mt-5 text-3xl sm:text-4xl font-semibold tracking-tight leading-tight text-slate-900">
                 Create your{" "}
@@ -119,7 +119,7 @@ export default function Register() {
                 Create Seller Account
               </h2>
               <p className="mt-1.5 text-sm font-normal text-slate-600">
-                Start your 7-day free trial — no credit card required.
+                Start your 3-day free trial — no credit card required.
               </p>
             </div>
 

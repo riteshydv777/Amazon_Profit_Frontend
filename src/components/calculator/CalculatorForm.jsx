@@ -35,23 +35,23 @@ export default function CalculatorForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="saas-warm-panel p-6 sm:p-8 space-y-7"
+      className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-[0_12px_40px_rgba(15,23,42,0.05)] space-y-7"
     >
-      <div className="relative z-10 flex flex-col gap-4 border-b border-orange-200/60 pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/20">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25">
             <CalculatorIcon className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-medium tracking-wider text-orange-700">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-orange-600">
               Unit Economics Simulator
             </p>
-            <h2 className="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+            <h2 className="mt-0.5 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
               Estimate your Amazon seller profitability
             </h2>
           </div>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-2xl border border-orange-300/70 bg-white/90 px-4 py-2.5 text-xs font-medium text-orange-800 shadow-sm">
+        <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3.5 py-1.5 text-xs font-semibold text-orange-800 ring-1 ring-orange-200/80">
           <SparklesIcon className="w-4 h-4 text-orange-500" />
           <span>Marketplace: Amazon India (INR)</span>
         </div>
@@ -259,39 +259,42 @@ export default function CalculatorForm({
         </div>
 
         {/* Right: Auto-filled Marketplace Fee Chamber */}
-        <div className="rounded-3xl border border-orange-200/90 bg-white/85 p-5 sm:p-6 shadow-sm backdrop-blur flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between gap-2 border-b border-orange-100 pb-3.5">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-5 sm:p-6 text-white shadow-xl ring-1 ring-white/10 flex flex-col justify-between">
+          <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-orange-500/15 blur-2xl" />
+          <div className="relative">
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-4">
               <div>
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-sm font-extrabold tracking-tight text-white">
                   Auto-filled Marketplace Fees
                 </p>
-                <p className="text-xs font-normal text-slate-500 mt-0.5">
-                  Synced with {category} • {fulfillmentMode?.replace("_", " ")} • {shippingZone} (editable)
+                <p className="text-[11px] font-medium text-slate-400 mt-0.5">
+                  {category} • {fulfillmentMode?.replace("_", " ")} • {shippingZone}
                 </p>
               </div>
               {isFeesLoading ? (
-                <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-medium text-orange-700 animate-pulse">
+                <span className="rounded-full bg-orange-500/20 px-3 py-1 text-[11px] font-semibold text-orange-300 ring-1 ring-orange-400/30 animate-pulse">
                   Syncing…
                 </span>
               ) : (
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300 ring-1 ring-emerald-400/30">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   Live Slabs
                 </span>
               )}
             </div>
 
-            <div className="mt-4">
+            <div className="mt-5">
               <FeeInputs
                 values={feeValues}
                 onChange={onFeeChange}
                 isLoading={isFeesLoading}
+                dark
               />
             </div>
           </div>
 
-          <div className="mt-5 rounded-2xl border border-orange-100 bg-orange-50/50 px-3.5 py-2.5 text-[11px] text-slate-600">
-            Tip: All marketplace slabs automatically update when you switch category, weight, selling price tier, or shipping zone—and you can still override any field manually.
+          <div className="relative mt-5 rounded-2xl bg-white/[0.05] px-4 py-3 text-[11px] leading-relaxed text-slate-300 ring-1 ring-white/10">
+            Slabs automatically update when category, weight, price tier, or shipping zone changes — and every fee remains manually editable.
           </div>
         </div>
       </div>

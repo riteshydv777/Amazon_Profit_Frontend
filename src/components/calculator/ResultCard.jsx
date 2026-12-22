@@ -70,47 +70,69 @@ export default function ResultCard({ result }) {
       value: formatCurrency(result.netSettlement),
       highlight: true,
     },
+    ...(result.grossMarginPct !== undefined
+      ? [
+          {
+            label: "Gross Margin %",
+            value: formatPercent(result.grossMarginPct),
+          },
+          {
+            label: "Contribution Margin / Unit",
+            value: `${formatCurrency(result.contributionMargin)} (${formatPercent(result.contributionMarginPct)})`,
+          },
+          {
+            label: "Break-Even Units (Fixed Overhead)",
+            value:
+              result.breakEvenUnits < 0
+                ? "Unviable at current cost"
+                : result.breakEvenUnits === 0
+                ? "0 (No fixed cost entered)"
+                : `${result.breakEvenUnits} units`,
+          },
+        ]
+      : []),
   ];
 
   return (
-    <div className="saas-warm-panel p-6 sm:p-8 space-y-6 report-rise">
-      {/* Header & Top Hero Payout Badges */}
-      <div className="relative z-10 flex flex-col gap-4 border-b border-orange-200/70 pb-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-orange-400 shadow-md">
+    <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-[0_12px_40px_rgba(15,23,42,0.06)] space-y-6 report-rise">
+      {/* Executive Dark-Slate Header & Top Payout Badges */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-5 sm:p-6 text-white ring-1 ring-white/10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-orange-500/15 blur-2xl" />
+        <div className="relative flex items-center gap-3.5">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25">
             <ChartBarIcon className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-medium tracking-wider text-orange-700">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-orange-300">
               Profitability &amp; Settlement Snapshot
             </p>
-            <h3 className="mt-0.5 text-2xl font-semibold text-slate-900">
+            <h3 className="mt-0.5 text-xl sm:text-2xl font-extrabold tracking-tight text-white">
               Detailed Unit Economics Breakdown
             </h3>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-2xl border border-orange-200/90 bg-white/95 px-5 py-3 text-right shadow-xs">
-            <p className="text-xs font-medium text-slate-500">
+        <div className="relative flex flex-wrap items-center gap-3">
+          <div className="rounded-2xl bg-white/[0.06] px-5 py-3 text-right ring-1 ring-white/10">
+            <p className="text-[11px] font-medium text-slate-400">
               Bank Settlement / Unit
             </p>
-            <p className="font-mono-num mt-0.5 text-xl sm:text-2xl font-semibold text-slate-900">
+            <p className="font-mono-num mt-0.5 text-xl sm:text-2xl font-extrabold tabular-nums text-white">
               {formatCurrency(result.netSettlement)}
             </p>
           </div>
 
           <div
-            className={`rounded-2xl border px-5 py-3 text-right shadow-sm ${
+            className={`rounded-2xl px-5 py-3 text-right shadow-lg ${
               isPositive
-                ? "border-orange-300 bg-gradient-to-br from-orange-500 to-amber-500 text-white"
-                : "border-red-300 bg-red-50 text-red-700"
+                ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-slate-950 shadow-emerald-500/20"
+                : "bg-rose-500 text-white shadow-rose-500/20"
             }`}
           >
-            <p className="text-xs font-medium opacity-90">
+            <p className="text-[11px] font-bold uppercase tracking-wider opacity-85">
               Net Profit / Unit
             </p>
-            <p className="font-mono-num mt-0.5 text-2xl sm:text-3xl font-semibold">
+            <p className="font-mono-num mt-0.5 text-2xl sm:text-3xl font-black tabular-nums">
               {formatCurrency(result.netProfit)}
             </p>
           </div>
@@ -118,65 +140,61 @@ export default function ResultCard({ result }) {
       </div>
 
       {/* Top 4 Key Ratios & Monthly Projection */}
-      <div className="relative z-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="saas-inner-card saas-inner-card-featured p-5">
-          <div className="relative z-10">
-            <p className="text-xs font-medium text-orange-800">
-              Net Profit Margin
-            </p>
-            <p className="font-mono-num mt-2 text-2xl font-semibold text-slate-900">
-              {formatPercent(result.profitMargin)}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-600">
-              Of ₹{Number(sellingPrice).toFixed(0)} selling price
-            </p>
-          </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+          <span className="absolute inset-x-0 top-0 h-1 bg-orange-500" />
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Net Profit Margin
+          </p>
+          <p className="font-mono-num mt-2 text-2xl font-black tabular-nums text-slate-900">
+            {formatPercent(result.profitMargin)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Of ₹{Number(sellingPrice).toFixed(0)} selling price
+          </p>
         </div>
 
-        <div className="saas-inner-card p-5">
-          <div className="relative z-10">
-            <p className="text-xs font-medium text-slate-600">
-              Return on Investment (ROI)
-            </p>
-            <p className="font-mono-num mt-2 text-2xl font-semibold text-orange-600">
-              {formatPercent(result.roi)}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">
-              On COGS + Packaging + Ads
-            </p>
-          </div>
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+          <span className="absolute inset-x-0 top-0 h-1 bg-amber-500" />
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Return on Investment (ROI)
+          </p>
+          <p className="font-mono-num mt-2 text-2xl font-black tabular-nums text-orange-600">
+            {formatPercent(result.roi)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            On COGS + Packaging + Ads
+          </p>
         </div>
 
-        <div className="saas-inner-card p-5">
-          <div className="relative z-10">
-            <p className="text-xs font-medium text-slate-600">
-              Exact Break-Even Price
-            </p>
-            <p className="font-mono-num mt-2 text-2xl font-semibold text-slate-900">
-              {formatCurrency(result.breakEvenPrice)}
-            </p>
-            <p className="mt-1 text-[11px] text-emerald-700 font-medium">
-              Includes GST &amp; Referral %
-            </p>
-          </div>
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+          <span className="absolute inset-x-0 top-0 h-1 bg-slate-800" />
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Exact Break-Even Price
+          </p>
+          <p className="font-mono-num mt-2 text-2xl font-black tabular-nums text-slate-900">
+            {formatCurrency(result.breakEvenPrice)}
+          </p>
+          <p className="mt-1 text-[11px] text-emerald-700 font-semibold">
+            Includes GST &amp; Referral %
+          </p>
         </div>
 
-        <div className="saas-inner-card p-5">
-          <div className="relative z-10">
-            <p className="text-xs font-medium text-slate-600">
-              Monthly Profit ({monthlyUnits} units)
-            </p>
-            <p
-              className={`font-mono-num mt-2 text-2xl font-semibold ${
-                monthlyNetProfit >= 0 ? "text-emerald-700" : "text-red-600"
-              }`}
-            >
-              {formatCurrency(monthlyNetProfit)}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Payout: {formatCurrency(monthlyNetSettlement)}/mo
-            </p>
-          </div>
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+          <span className={`absolute inset-x-0 top-0 h-1 ${monthlyNetProfit >= 0 ? "bg-emerald-500" : "bg-rose-500"}`} />
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Monthly Profit ({monthlyUnits} units)
+          </p>
+          <p
+            className={`font-mono-num mt-2 text-2xl font-black tabular-nums ${
+              monthlyNetProfit >= 0 ? "text-emerald-700" : "text-rose-600"
+            }`}
+          >
+            {formatCurrency(monthlyNetProfit)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Payout: {formatCurrency(monthlyNetSettlement)}/mo
+          </p>
         </div>
       </div>
 
@@ -245,21 +263,23 @@ export default function ResultCard({ result }) {
       )}
 
       {/* Fee Breakdown Grid */}
-      <div className="relative z-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((row) => (
           <div
             key={row.label}
             className={`rounded-2xl border p-4 transition ${
               row.highlight
-                ? "border-orange-300 bg-orange-100/70"
-                : "border-orange-200/70 bg-white/85"
+                ? "border-slate-900 bg-slate-950 text-white shadow-md"
+                : "border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-orange-200"
             }`}
           >
             <div className="flex items-center justify-between">
-              <p className="text-xs font-normal text-slate-600">{row.label}</p>
-              <CheckCircleIcon className="w-4 h-4 text-orange-500" />
+              <p className={`text-xs font-medium ${row.highlight ? "text-slate-300" : "text-slate-600"}`}>
+                {row.label}
+              </p>
+              <CheckCircleIcon className={`w-4 h-4 ${row.highlight ? "text-orange-400" : "text-orange-500"}`} />
             </div>
-            <p className="font-mono-num mt-2 text-lg font-semibold text-slate-900">
+            <p className={`font-mono-num mt-2 text-lg font-extrabold tabular-nums ${row.highlight ? "text-orange-300" : "text-slate-900"}`}>
               {row.value}
             </p>
           </div>

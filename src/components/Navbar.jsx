@@ -8,7 +8,7 @@ import {
   ArrowRightIcon,
 } from "./Icons";
 
-export default function Navbar() {
+export default function Navbar({ sidebarMode = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -17,7 +17,14 @@ export default function Navbar() {
     typeof window !== "undefined" ? localStorage.getItem("userEmail") : null;
 
   const navItems = authenticated
-    ? [
+    ? sidebarMode
+      ? [
+          { to: "/", label: "Home", match: (loc) => loc.pathname === "/" },
+          { to: "/services", label: "Services", match: (loc) => loc.pathname === "/services" },
+          { to: "/pricing", label: "Pricing", match: (loc) => loc.pathname === "/pricing" },
+          { to: "/contact", label: "Contact", match: (loc) => loc.pathname === "/contact" },
+        ]
+      : [
         { to: "/", label: "Home", match: (loc) => loc.pathname === "/" },
         {
           to: "/dashboard",
@@ -38,6 +45,21 @@ export default function Navbar() {
           to: "/profit-calculator",
           label: "Calculator",
           match: (loc) => loc.pathname === "/profit-calculator",
+        },
+        {
+          to: "/productiq",
+          label: "ProductIQ",
+          match: (loc) => loc.pathname.startsWith("/productiq"),
+        },
+        {
+          to: "/ritron",
+          label: "RITRON AI",
+          match: (loc) => loc.pathname.startsWith("/ritron"),
+        },
+        {
+          to: "/seller-hub",
+          label: "Seller Hub",
+          match: (loc) => loc.pathname.startsWith("/seller-hub"),
         },
         {
           to: "/services",
@@ -92,7 +114,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-orange-200/60 bg-white/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/75 bg-white/60 backdrop-blur-2xl shadow-sm shadow-orange-950/[0.03]">
       <div className="mx-auto max-w-[1400px] px-3 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
           {/* Brand Logo */}
@@ -110,7 +132,7 @@ export default function Navbar() {
           </Link>
 
           {/* Center Pill Navigation */}
-          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full border border-orange-200/70 bg-orange-50/60 p-1 shrink-0">
+          <nav className="hidden lg:flex items-center gap-0.5 rounded-full border border-orange-200/70 bg-orange-50/60 p-1 min-w-0">
             {navItems.map((item) => {
               const isActive = item.match(location);
               return (
@@ -118,9 +140,11 @@ export default function Navbar() {
                   key={item.label}
                   to={item.to}
                   state={item.state}
-                  className={`whitespace-nowrap shrink-0 rounded-full px-2.5 xl:px-3.5 py-1.5 text-xs font-medium transition ${
+                  className={`whitespace-nowrap shrink-0 rounded-full px-2 xl:px-2.5 py-1.5 text-[11px] xl:text-xs font-medium transition ${
                     isActive
-                      ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
+                      ? item.to === "/ritron"
+                        ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/35 ring-2 ring-orange-300/60 font-semibold"
+                        : "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
                       : "text-slate-600 hover:text-orange-600 hover:bg-white/60"
                   }`}
                 >
@@ -146,13 +170,13 @@ export default function Navbar() {
                   <Link
                     to="/dashboard"
                     state={{ resetWorkspace: true }}
-                    title="Go to Seller Workspace"
-                    className="hidden xl:flex items-center gap-2 rounded-full border border-orange-200/80 bg-orange-50/50 pl-2 pr-3 py-1 hover:border-orange-300 transition"
+                    title={userEmail}
+                    className="hidden 2xl:flex items-center gap-2 rounded-full border border-orange-200/80 bg-orange-50/50 pl-2 pr-3 py-1 hover:border-orange-300 transition"
                   >
                     <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-orange-500 to-amber-500 text-xs font-semibold text-white uppercase">
                       {userEmail[0]}
                     </div>
-                    <span className="text-xs font-medium text-slate-700 max-w-[130px] truncate">
+                    <span className="text-xs font-medium text-slate-700 max-w-[120px] truncate">
                       {userEmail}
                     </span>
                   </Link>
@@ -160,14 +184,14 @@ export default function Navbar() {
                 <Link
                   to="/dashboard"
                   state={{ resetWorkspace: true }}
-                  className="btn-shimmer inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2 text-xs font-medium text-white shadow-sm shadow-orange-500/20 hover:from-orange-600 hover:to-amber-600"
+                  className="btn-shimmer inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-3 xl:px-3.5 py-2 text-xs font-medium text-white shadow-sm shadow-orange-500/20 hover:from-orange-600 hover:to-amber-600 whitespace-nowrap"
                 >
                   <span>All Tools</span>
                   <ArrowRightIcon className="w-3.5 h-3.5" />
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2 text-xs font-medium text-white shadow-sm hover:bg-slate-800 whitespace-nowrap"
                 >
                   <LogoutIcon className="w-3.5 h-3.5" />
                   <span>Logout</span>

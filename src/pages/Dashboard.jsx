@@ -21,6 +21,7 @@ import {
   ArrowLeftIcon,
   CheckCircleIcon,
   ClockIcon,
+  SparklesIcon,
 } from "../components/Icons";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
@@ -309,6 +310,39 @@ export default function Dashboard() {
       action: () => navigate("/profit-calculator"),
     },
     {
+      name: "ProductIQ Research",
+      badge: "Product Validation",
+      featured: true,
+      comingSoon: false,
+      accent: "orange",
+      icon: <SparklesIcon className="w-6 h-6" />,
+      desc: "Discover products, run market and competitor research, validate with the 8-point Acid Test, score opportunities, and compare suppliers.",
+      cta: "Open ProductIQ",
+      action: () => navigate("/productiq"),
+    },
+    {
+      name: "RITRON AI Agent",
+      badge: "AI Intelligence",
+      featured: true,
+      comingSoon: false,
+      accent: "orange",
+      icon: <BoltIcon className="w-6 h-6" />,
+      desc: "Ask text or voice questions on your uploaded P&L reports and ProductIQ data for instant comparisons, charts, and recommendations.",
+      cta: "Launch RITRON AI",
+      action: () => navigate("/ritron"),
+    },
+    {
+      name: "Seller Hub",
+      badge: "Community & News",
+      featured: true,
+      comingSoon: false,
+      accent: "orange",
+      icon: <SparklesIcon className="w-6 h-6" />,
+      desc: "Connect with verified Amazon sellers, discuss PPC & FBA tactics, vote in polls, and track verified marketplace updates with AI summaries.",
+      cta: "Open Seller Hub",
+      action: () => navigate("/seller-hub"),
+    },
+    {
       name: "SKU Performance Audit",
       badge: "SKU Intelligence",
       featured: false,
@@ -316,7 +350,7 @@ export default function Dashboard() {
       accent: "slate",
       icon: <CubeSkuIcon className="w-6 h-6" />,
       desc: "Identify winning SKUs, high-return items, and negative-margin products inside a dedicated SKU catalog studio.",
-      cta: "Coming Soon â€¢ View Roadmap",
+      cta: "Coming Soon • View Roadmap",
       highlights: [
         "Automated winner vs. loss-making SKU ranking table",
         "Historical return rate & courier damage trend tracking per ASIN/SKU",
@@ -331,7 +365,7 @@ export default function Dashboard() {
       accent: "slate",
       icon: <TrendUpIcon className="w-6 h-6" />,
       desc: "Audit gross revenue against net settlement payouts and verify bank transfers across settlement cycles.",
-      cta: "Coming Soon â€¢ View Roadmap",
+      cta: "Coming Soon • View Roadmap",
       highlights: [
         "Automated order-to-payout UTR bank transfer matching",
         "Unsettled & pending reserve balance aging tracker",
@@ -346,7 +380,7 @@ export default function Dashboard() {
       accent: "slate",
       icon: <WalletFeeIcon className="w-6 h-6" />,
       desc: "Uncover Cost of Advertising (PPC), FBA Inbound Pickup fees, and Removal Order return deductions.",
-      cta: "Coming Soon â€¢ View Roadmap",
+      cta: "Coming Soon • View Roadmap",
       highlights: [
         "Real-time TACoS & ACOS advertising impact on net margin",
         "Overcharged weight-slab & FBA storage fee detector",
@@ -361,7 +395,7 @@ export default function Dashboard() {
       accent: "slate",
       icon: <ReturnBoxIcon className="w-6 h-6" />,
       desc: "Analyze Easy Ship vs FBA vs Self Ship order volume and quantify Courier vs Customer Return losses.",
-      cta: "Coming Soon â€¢ View Roadmap",
+      cta: "Coming Soon • View Roadmap",
       highlights: [
         "Courier return vs. customer return loss comparison matrix",
         "Easy Ship, FBA & Self Ship fulfillment margin benchmarking",
@@ -380,7 +414,7 @@ export default function Dashboard() {
   const isInsideTool = selectedTool === "profit-analysis" || step > 0;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2]">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(251,146,60,0.10),_transparent_45%),linear-gradient(to_bottom_right,_#FAF8F5,_#F6F3ED)]">
       <DashboardNavbar />
       <ComingSoonModal
         module={comingSoonTool}
@@ -509,38 +543,40 @@ export default function Dashboard() {
               </div>
 
               {/* 4-Step Interactive Reconciliation Widget */}
-              <div className="rounded-2xl border border-orange-200/90 bg-white/85 p-5 shadow-sm backdrop-blur">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold tracking-wide text-orange-900">
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-5 text-white shadow-xl ring-1 ring-white/10">
+                <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-orange-500/20 blur-xl" />
+                <div className="relative flex items-center justify-between mb-3.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-orange-300">
                     4-Step Profit Workflow
                   </span>
-                  <span className="rounded-full bg-orange-100 border border-orange-200 px-2.5 py-0.5 text-xs font-medium text-orange-800">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     Ready
                   </span>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 text-center">
+                <div className="relative grid grid-cols-4 gap-2 text-center">
                   {wizardSteps.map((s) => (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => openProfitAnalysis(1)}
-                      className={`rounded-xl p-2.5 border transition text-center ${
+                      className={`rounded-2xl p-2.5 border transition text-center ${
                         s.id === 1
-                          ? "bg-gradient-to-b from-orange-500 to-amber-500 text-white border-orange-500 shadow-sm"
-                          : "bg-orange-50/70 border-orange-200/60 text-slate-700 hover:border-orange-300"
+                          ? "bg-gradient-to-b from-orange-500 to-amber-500 text-white border-orange-400 shadow-md shadow-orange-500/25"
+                          : "bg-white/[0.06] border-white/10 text-slate-200 hover:bg-white/[0.12]"
                       }`}
                     >
                       <div
-                        className={`mx-auto flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
+                        className={`mx-auto flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
                           s.id === 1
-                            ? "bg-white/20 text-white"
-                            : "bg-orange-100 text-orange-800"
+                            ? "bg-white/25 text-white"
+                            : "bg-white/10 text-orange-300"
                         }`}
                       >
                         {s.id}
                       </div>
-                      <p className="mt-1 text-xs font-medium truncate">
+                      <p className="mt-1.5 text-[11px] font-semibold truncate">
                         {s.title.split(" ")[0]}
                       </p>
                     </button>
@@ -549,7 +585,7 @@ export default function Dashboard() {
 
                 <button
                   onClick={() => openProfitAnalysis(1)}
-                  className="btn-shimmer mt-4 w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 py-2.5 text-xs font-medium text-white shadow-md shadow-orange-500/20 hover:from-orange-700 hover:to-amber-600"
+                  className="btn-shimmer relative mt-4 w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 py-3 text-xs font-bold text-white shadow-lg shadow-orange-500/25 hover:from-orange-600 hover:to-amber-600 transition"
                 >
                   <span>Start Profit Analysis Wizard</span>
                   <ArrowRightIcon className="w-4 h-4" />
@@ -567,7 +603,7 @@ export default function Dashboard() {
               onClick={() => setMessage("")}
               className="ml-4 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-100"
             >
-              âœ•
+              ✕
             </button>
           </div>
         )}
@@ -585,27 +621,34 @@ export default function Dashboard() {
                 </p>
               </div>
               <span className="text-xs font-medium text-orange-700">
-                2 Active Tools â€¢ 4 Upcoming Modules
+                3 Active Tools • 4 Upcoming Modules
               </span>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {tools.map((t) => (
+              {tools.map((t) => {
+                const isActive = t.featured && !t.comingSoon;
+                return (
                 <div
                   key={t.name}
                   onClick={() => (t.comingSoon ? setComingSoonTool(t) : t.action())}
-                  className={`saas-inner-card ${
-                    t.featured && !t.comingSoon ? "saas-inner-card-featured" : ""
-                  } cursor-pointer p-6`}
+                  className={`group relative overflow-hidden rounded-3xl p-6 cursor-pointer transition-all duration-300 ${
+                    isActive
+                      ? "border border-orange-200/90 bg-white shadow-[0_12px_36px_rgba(15,23,42,0.06)] hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_20px_44px_rgba(234,88,12,0.12)]"
+                      : "border border-slate-200/90 bg-white/95 shadow-[0_6px_24px_rgba(15,23,42,0.03)] hover:-translate-y-0.5 hover:border-orange-200"
+                  }`}
                 >
+                  {isActive && (
+                    <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-500 to-amber-400" />
+                  )}
                   <div className="relative z-10 flex flex-col h-full justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div
-                          className={`icon-badge flex h-12 w-12 items-center justify-center rounded-2xl p-3 shadow-md ${
+                          className={`icon-badge flex h-12 w-12 items-center justify-center rounded-2xl p-3 shadow-md transition-transform duration-300 group-hover:scale-105 ${
                             t.comingSoon || t.accent === "slate"
-                              ? "bg-gradient-to-br from-slate-900 to-slate-800 text-orange-400"
-                              : "bg-gradient-to-br from-orange-500 via-orange-600 to-amber-500 text-white shadow-orange-500/20"
+                              ? "bg-gradient-to-br from-slate-950 to-slate-800 text-orange-400"
+                              : "bg-gradient-to-br from-orange-500 via-orange-600 to-amber-500 text-white shadow-orange-500/25"
                           }`}
                         >
                           {t.icon}
@@ -613,23 +656,23 @@ export default function Dashboard() {
 
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {t.comingSoon ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/90 bg-amber-50/95 px-3 py-1 text-xs font-semibold text-amber-800 shadow-xs">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-300/80">
                               <ClockIcon className="w-3.5 h-3.5 text-amber-600" />
                               Coming Soon
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/90 bg-emerald-50/95 px-3 py-1 text-xs font-semibold text-emerald-800 shadow-xs">
-                              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-300/80">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                               Active Tool
                             </span>
                           )}
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-xs">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
                             {t.badge}
                           </span>
                         </div>
                       </div>
 
-                      <h3 className="mt-5 text-lg font-semibold tracking-tight text-slate-900">
+                      <h3 className="mt-5 text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-orange-600 transition-colors">
                         {t.name}
                       </h3>
                       <p className="mt-2 text-xs sm:text-sm font-normal leading-relaxed text-slate-600">
@@ -638,39 +681,41 @@ export default function Dashboard() {
                     </div>
 
                     {t.comingSoon ? (
-                      <div className="inner-action-box mt-6 rounded-2xl border border-slate-200/90 bg-slate-100/80 px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-600">
+                      <div className="inner-action-box mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:border-orange-200 group-hover:bg-orange-50/50 transition">
                         <span className="inline-flex items-center gap-1.5">
                           <ClockIcon className="w-3.5 h-3.5 text-amber-600" />
                           <span>{t.cta}</span>
                         </span>
-                        <span className="card-arrow text-sm text-slate-500">â†’</span>
+                        <span className="card-arrow text-sm text-slate-400">→</span>
                       </div>
                     ) : (
-                      <div className="inner-action-box-active mt-6 rounded-2xl border border-orange-400/80 bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-white shadow-sm shadow-orange-500/20">
+                      <div className="mt-6 rounded-2xl bg-slate-950 px-4 py-3 flex items-center justify-between text-xs font-bold text-white shadow-sm group-hover:bg-gradient-to-r group-hover:from-orange-500 group-hover:to-amber-500 transition-all">
                         <span>{t.cta}</span>
-                        <span className="card-arrow text-sm">â†’</span>
+                        <span className="card-arrow text-sm">→</span>
                       </div>
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
 
         {/* PROFIT ANALYSIS INTRO CARD (WHEN SELECTED AT STEP 0) */}
         {selectedTool === "profit-analysis" && step === 0 && (
-          <section className="saas-warm-panel max-w-4xl mx-auto p-6 sm:p-8">
-            <div className="relative z-10 space-y-6">
-              <div className="rounded-3xl border border-orange-300/60 bg-gradient-to-br from-orange-50/90 via-white to-amber-50/70 p-6 sm:p-7 shadow-sm">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-300/80 bg-white px-3 py-1 text-xs font-medium text-orange-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-orange-500"></span>
+          <section className="max-w-4xl mx-auto rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-[0_12px_40px_rgba(15,23,42,0.05)]">
+            <div className="space-y-6">
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 sm:p-8 text-white shadow-xl ring-1 ring-white/10">
+                <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-orange-500/20 blur-2xl" />
+                <span className="relative inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-300 ring-1 ring-orange-400/30">
+                  <span className="h-1.5 w-1.5 rounded-full bg-orange-400"></span>
                   Profit Analysis Engine
                 </span>
-                <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+                <h2 className="relative mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                   Upload your Amazon reports and unlock accurate seller profit insights
                 </h2>
-                <p className="mt-2.5 text-sm sm:text-base font-normal text-slate-600 leading-relaxed">
+                <p className="relative mt-2.5 text-sm sm:text-base font-normal text-slate-300 leading-relaxed">
                   Reconcile your Amazon Order CSV/TXT and Settlement CSV with SKU purchase costs to view exact gross sales, Amazon fee deductions, courier/customer return losses, and net SKU profit.
                 </p>
               </div>
@@ -771,7 +816,7 @@ export default function Dashboard() {
                           : "bg-white border border-slate-200 text-slate-600"
                       }`}
                     >
-                      {done ? "âœ“" : `0${ws.id}`}
+                      {done ? "✓" : `0${ws.id}`}
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-slate-900 truncate">
@@ -794,8 +839,8 @@ export default function Dashboard() {
             <div className="relative z-10">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-orange-200/60">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-orange-300/80 px-3 py-1 text-xs font-medium text-orange-700">
-                    Step 1 of 4 â€¢ Order Report
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-orange-300">
+                    Step 1 of 4 • Order Report
                   </span>
                   <h2 className="mt-2 text-2xl font-semibold text-slate-900">
                     Upload Amazon Order Sheet (.xlsx, .csv, .txt)
@@ -835,7 +880,7 @@ export default function Dashboard() {
                 <p className="mt-1 text-xs font-normal text-slate-500">
                   {orderFile
                     ? `Selected file size: ${(orderFile.size / 1024).toFixed(1)} KB`
-                    : "Supports Amazon Order Report Excel (.xlsx, .xls), CSV, or Tab-delimited TXT â€¢ Max 25MB"}
+                    : "Supports Amazon Order Report Excel (.xlsx, .xls), CSV, or Tab-delimited TXT • Max 25MB"}
                 </p>
                 <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-medium text-orange-700">
                   <DocumentCsvIcon className="w-4 h-4" />
@@ -856,7 +901,7 @@ export default function Dashboard() {
                 >
                   <span>
                     {loading
-                      ? "Uploading Ordersâ€¦"
+                      ? "Uploading Orders…"
                       : "Upload & Continue to Settlement"}
                   </span>
                   <ArrowRightIcon className="w-4 h-4" />
@@ -914,8 +959,8 @@ export default function Dashboard() {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-orange-200/60">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-orange-300/80 px-3 py-1 text-xs font-medium text-orange-700">
-                    Step 2 of 4 â€¢ Settlement Report
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-orange-300">
+                    Step 2 of 4 • Settlement Report
                   </span>
                   <h2 className="mt-2 text-2xl font-semibold text-slate-900">
                     Upload Amazon Settlement Sheet (.xlsx, .csv, .txt)
@@ -955,7 +1000,7 @@ export default function Dashboard() {
                 <p className="mt-1 text-xs font-normal text-slate-500">
                   {paymentFile
                     ? `Selected file size: ${(paymentFile.size / 1024).toFixed(1)} KB`
-                    : "Supports Amazon Date Range / Settlement Excel (.xlsx, .xls) or CSV â€¢ Max 25MB"}
+                    : "Supports Amazon Date Range / Settlement Excel (.xlsx, .xls) or CSV • Max 25MB"}
                 </p>
                 <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-medium text-orange-700">
                   <DocumentCsvIcon className="w-4 h-4" />
@@ -978,7 +1023,7 @@ export default function Dashboard() {
                 >
                   <span>
                     {loading
-                      ? "Processing Settlementâ€¦"
+                      ? "Processing Settlement…"
                       : "Process & Enter SKU Costs"}
                   </span>
                   <ArrowRightIcon className="w-4 h-4" />
@@ -994,8 +1039,8 @@ export default function Dashboard() {
             <div className="relative z-10 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-orange-200/60">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-orange-300/80 px-3 py-1 text-xs font-semibold text-orange-700">
-                    Step 3 of 4 â€¢ SKU Cost Inputs
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-orange-300">
+                    Step 3 of 4 • SKU Cost Inputs
                   </span>
                   <h2 className="mt-2 text-2xl font-bold text-slate-900 tracking-tight">
                     Enter Purchase Cost (COGS) per SKU
@@ -1015,7 +1060,7 @@ export default function Dashboard() {
                   <span className="font-semibold text-slate-700">Quick Fill:</span>
                   <div className="flex items-center rounded-lg border border-orange-200 bg-white overflow-hidden shadow-2xs">
                     <span className="px-2.5 text-orange-600 font-bold bg-orange-50/80 border-r border-orange-100 py-1">
-                      â‚¹
+                      ₹
                     </span>
                     <input
                       type="number"
@@ -1103,7 +1148,7 @@ export default function Dashboard() {
                         <div className="shrink-0 w-full sm:w-52">
                           <div className="flex items-center rounded-xl border border-orange-200 bg-white shadow-2xs focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-500/20 transition-all overflow-hidden">
                             <span className="flex items-center justify-center px-3.5 text-xs font-bold text-orange-600 bg-orange-50/70 border-r border-orange-100 py-2.5 select-none">
-                              â‚¹
+                              ₹
                             </span>
                             <input
                               type="number"
@@ -1143,7 +1188,7 @@ export default function Dashboard() {
                 >
                   <span>
                     {loading
-                      ? "Generating P&L Reportâ€¦"
+                      ? "Generating P&L Report…"
                       : "Generate Final Profit Report"}
                   </span>
                   <ArrowRightIcon className="w-4 h-4" />

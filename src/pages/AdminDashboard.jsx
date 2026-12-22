@@ -15,6 +15,8 @@ import {
   updateAdminPricing,
 } from "../api/admin";
 import { logout } from "../utils/auth";
+import AdminRitronLearningTab from "../features/ritron/components/AdminRitronLearningTab";
+import AdminSellerHubTab from "../features/sellerhub/components/AdminSellerHubTab";
 
 const TABS = [
   { id: "overview", label: "Project Overview" },
@@ -23,6 +25,8 @@ const TABS = [
   { id: "server", label: "Server Capability" },
   { id: "pricing", label: "Pricing Manager" },
   { id: "diagnostics", label: "Website Diagnostics" },
+  { id: "ritron-learning", label: "RITRON Learning" },
+  { id: "seller-hub", label: "Seller Hub" },
 ];
 
 const formatInr = (val) =>
@@ -1155,6 +1159,14 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
+        )}
+
+        {activeTab === "ritron-learning" && (
+          <AdminRitronLearningTab onNotify={notify} />
+        )}
+
+        {activeTab === "seller-hub" && (
+          <AdminSellerHubTab notify={notify} />
         )}
       </main>
 
