@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import ProductIqLayout from "../components/ProductIqLayout";
 import { downloadReportFile, listReports } from "../services/productIqApi";
 import { formatDateTime } from "../utils/productIqHelpers";
 
 export default function ResearchReportsPage() {
+  const location = useLocation();
+  const isProductIqPath = location.pathname.startsWith("/productiq");
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -16,6 +18,8 @@ export default function ResearchReportsPage() {
 
   return (
     <ProductIqLayout
+      breadcrumb={isProductIqPath ? "ProductIQ Intelligence" : "Reports Center"}
+      showSubNav={isProductIqPath}
       title="Research Reports"
       subtitle="Download generated PDF, Excel (.xlsx), and CSV reports for individual products and comparisons."
     >
@@ -35,9 +39,9 @@ export default function ResearchReportsPage() {
           </Link>.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-orange-200/80 bg-white shadow-xs">
+        <div className="glass-panel overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-orange-50/70 text-slate-600">
+            <thead className="bg-orange-50/75 text-slate-700 border-b border-orange-200/70">
               <tr>
                 <th className="px-4 py-3">Report Title</th>
                 <th className="px-4 py-3">Type</th>

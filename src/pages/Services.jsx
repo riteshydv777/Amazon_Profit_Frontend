@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import MainAppLayout from "../components/layout/MainAppLayout";
+import { isLoggedIn } from "../utils/auth";
 import FeatureCard from "../components/FeatureCard";
 import SectionHeading from "../components/SectionHeading";
 import ComingSoonModal from "../components/ComingSoonModal";
@@ -117,16 +119,16 @@ const services = [
 
 export default function Services() {
   const [selectedComingSoon, setSelectedComingSoon] = useState(null);
+  const authenticated = isLoggedIn();
 
-  return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(251,146,60,0.10),_transparent_45%),linear-gradient(to_bottom_right,_#FAF8F5,_#F6F3ED)]">
-      <Navbar />
+  const innerContent = (
+    <>
       <ComingSoonModal
         module={selectedComingSoon}
         onClose={() => setSelectedComingSoon(null)}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-14">
+      <main className={`${authenticated ? "w-full py-2 space-y-10" : "mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-14"}`}>
         <SectionHeading
           eyebrow="Platform Services"
           title="Precision tools built for modern Amazon sellers"
@@ -213,6 +215,17 @@ export default function Services() {
           </div>
         </div>
       </main>
+    </>
+  );
+
+  if (authenticated) {
+    return <MainAppLayout>{innerContent}</MainAppLayout>;
+  }
+
+  return (
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(251,146,60,0.10),_transparent_45%),linear-gradient(to_bottom_right,_#FAF8F5,_#F6F3ED)]">
+      <Navbar />
+      {innerContent}
       <Footer />
     </div>
   );

@@ -50,6 +50,7 @@ export default function ProductIqSettingsPage() {
 
   return (
     <ProductIqLayout
+      breadcrumb="ProductIQ Engine Settings"
       title="ProductIQ Settings"
       subtitle="Configure default marketplace, 8-Point Acid Test thresholds, and Opportunity Score weights."
     >
@@ -66,7 +67,7 @@ export default function ProductIqSettingsPage() {
       )}
 
       <form onSubmit={handleSave} className="space-y-6 text-xs">
-        <div className="rounded-3xl border border-orange-200/80 bg-white p-6 space-y-4">
+        <div className="glass-panel p-6 space-y-4">
           <h3 className="text-base font-bold text-slate-900">Marketplace &amp; Acid Test Thresholds</h3>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Default Marketplace">
@@ -102,7 +103,7 @@ export default function ProductIqSettingsPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-orange-200/80 bg-white p-6 space-y-4">
+        <div className="glass-panel p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-slate-900">Opportunity Score Weights</h3>
             <span className={`font-bold ${weightSum === 100 ? "text-emerald-700" : "text-rose-700"}`}>

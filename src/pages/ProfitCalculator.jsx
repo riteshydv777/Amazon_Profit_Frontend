@@ -6,7 +6,6 @@ import {
   FULFILLMENT_MODES,
   SHIPPING_ZONES,
 } from "../api/profitCalculator";
-import Navbar from "../components/Navbar";
 import CalculatorForm from "../components/calculator/CalculatorForm";
 import ResultCard from "../components/calculator/ResultCard";
 import { ShieldCheckIcon, SparklesIcon } from "../components/Icons";
@@ -239,9 +238,8 @@ export default function ProfitCalculator() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(251,146,60,0.10),_transparent_45%),linear-gradient(to_bottom_right,_#FAF8F5,_#F6F3ED)] text-slate-900">
-      <Navbar />
-      <main className="mx-auto flex max-w-7xl flex-col gap-7 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="w-full text-slate-900">
+      <main className="flex w-full flex-col gap-7">
         {/* Executive Dark-Slate Hero Header */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-7 sm:p-9 text-white shadow-[0_20px_50px_rgba(15,23,42,0.18)] ring-1 ring-white/10">
           <div className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-orange-500/20 blur-3xl" />

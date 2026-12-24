@@ -8,7 +8,9 @@ import {
   ArrowRightIcon,
 } from "./Icons";
 
-export default function Navbar({ sidebarMode = false }) {
+import { PanelLeftOpen } from "lucide-react";
+
+export default function Navbar({ sidebarMode = false, onOpenMobileSidebar }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -20,7 +22,6 @@ export default function Navbar({ sidebarMode = false }) {
     ? sidebarMode
       ? [
           { to: "/", label: "Home", match: (loc) => loc.pathname === "/" },
-          { to: "/services", label: "Services", match: (loc) => loc.pathname === "/services" },
           { to: "/pricing", label: "Pricing", match: (loc) => loc.pathname === "/pricing" },
           { to: "/contact", label: "Contact", match: (loc) => loc.pathname === "/contact" },
         ]
@@ -115,21 +116,33 @@ export default function Navbar({ sidebarMode = false }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/75 bg-white/60 backdrop-blur-2xl shadow-sm shadow-orange-950/[0.03]">
-      <div className="mx-auto max-w-[1400px] px-3 sm:px-6 lg:px-8">
+      <div className={`mx-auto px-3 sm:px-5 lg:px-6 ${sidebarMode ? "max-w-[1560px]" : "max-w-[1400px]"}`}>
         <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
-          {/* Brand Logo */}
-          <Link
-            to={authenticated ? "/dashboard" : "/"}
-            state={{ resetWorkspace: true }}
-            className="flex items-center group shrink-0 py-1"
-            title="Ecom Analytics — Amazon Seller Profit Analytics"
-          >
-            <img
-              src="/ecom-analytics-logo-horizontal.png"
-              alt="Ecom Analytics — Amazon Seller Profit Analytics"
-              className="h-9 sm:h-10 w-auto max-w-[180px] sm:max-w-[210px] object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-            />
-          </Link>
+          <div className="flex items-center gap-2.5 min-w-0">
+            {sidebarMode && onOpenMobileSidebar && (
+              <button
+                type="button"
+                onClick={onOpenMobileSidebar}
+                aria-label="Open Navigation Sidebar"
+                className="lg:hidden flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm hover:bg-orange-600 transition"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            )}
+            {/* Brand Logo */}
+            <Link
+              to={authenticated ? "/dashboard" : "/"}
+              state={{ resetWorkspace: true }}
+              className="flex items-center group shrink-0 py-1"
+              title="Ecom Analytics — Amazon Seller Profit Analytics"
+            >
+              <img
+                src="/ecom-analytics-logo-horizontal.png"
+                alt="Ecom Analytics — Amazon Seller Profit Analytics"
+                className="h-9 sm:h-10 w-auto max-w-[180px] sm:max-w-[210px] object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+              />
+            </Link>
+          </div>
 
           {/* Center Pill Navigation */}
           <nav className="hidden lg:flex items-center gap-0.5 rounded-full border border-orange-200/70 bg-orange-50/60 p-1 min-w-0">
@@ -171,12 +184,14 @@ export default function Navbar({ sidebarMode = false }) {
                     to="/dashboard"
                     state={{ resetWorkspace: true }}
                     title={userEmail}
-                    className="hidden 2xl:flex items-center gap-2 rounded-full border border-orange-200/80 bg-orange-50/50 pl-2 pr-3 py-1 hover:border-orange-300 transition"
+                    className={`items-center gap-2 rounded-full border border-orange-200/80 bg-orange-50/50 pl-2 pr-3 py-1 hover:border-orange-300 transition ${
+                      sidebarMode ? "hidden lg:flex" : "hidden 2xl:flex"
+                    }`}
                   >
                     <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-orange-500 to-amber-500 text-xs font-semibold text-white uppercase">
                       {userEmail[0]}
                     </div>
-                    <span className="text-xs font-medium text-slate-700 max-w-[120px] truncate">
+                    <span className="text-xs font-medium text-slate-700 max-w-[140px] truncate">
                       {userEmail}
                     </span>
                   </Link>

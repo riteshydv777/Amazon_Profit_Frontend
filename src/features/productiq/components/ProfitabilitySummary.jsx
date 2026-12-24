@@ -1,6 +1,6 @@
 import { formatMoney } from "../utils/productIqHelpers";
 
-export default function ProfitabilitySummary({ profitability, marketplace = "AMAZON_IN" }) {
+export default function ProfitabilitySummary({ profitability, pricingIntelligence, marketplace = "AMAZON_IN" }) {
   if (!profitability) {
     return null;
   }
@@ -18,7 +18,7 @@ export default function ProfitabilitySummary({ profitability, marketplace = "AMA
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-5">
+      <div className="glass-panel p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-extrabold tracking-tight text-slate-900">
@@ -34,7 +34,7 @@ export default function ProfitabilitySummary({ profitability, marketplace = "AMA
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">
               Margin: {profitability.profitMarginPct}%
             </span>
-            <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-bold text-amber-300">
+            <span className="rounded-full bg-orange-100/90 px-3 py-1 text-xs font-bold text-orange-800 ring-1 ring-orange-200">
               ROI: {profitability.roiPct}%
             </span>
           </div>
@@ -48,10 +48,34 @@ export default function ProfitabilitySummary({ profitability, marketplace = "AMA
           <Metric
             label="Est. Net Profit / Unit"
             val={formatMoney(profitability.netProfit, marketplace)}
-            dark
-            highlight={positive ? "text-emerald-400" : "text-rose-400"}
+            accent
+            highlight={positive ? "text-emerald-700" : "text-rose-700"}
           />
         </div>
+
+        {pricingIntelligence && (
+          <div className="rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50/70 to-amber-50/40 p-4 text-xs space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-extrabold text-slate-900">
+                Pricing Strategy &amp; Recommended Range ({pricingIntelligence.positioningStrategy})
+              </span>
+              {pricingIntelligence.recommendedPriceMin != null && (
+                <span className="rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-3 py-0.5 font-bold text-white tabular-nums shadow-xs">
+                  Recommended: {formatMoney(pricingIntelligence.recommendedPriceMin, marketplace)} – {formatMoney(pricingIntelligence.recommendedPriceMax, marketplace)}
+                </span>
+              )}
+            </div>
+            <p className="text-slate-700">{pricingIntelligence.summary}</p>
+            {pricingIntelligence.recommendedPriceReason && (
+              <p className="text-[11px] text-slate-600">{pricingIntelligence.recommendedPriceReason}</p>
+            )}
+            {pricingIntelligence.pricingRisks?.length > 0 && (
+              <p className="text-[11px] font-semibold text-rose-700">
+                Pricing Risks: {pricingIntelligence.pricingRisks.join(" • ")}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2 text-xs">
           <div className="rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4 space-y-2">
@@ -87,10 +111,16 @@ export default function ProfitabilitySummary({ profitability, marketplace = "AMA
   );
 }
 
-function Metric({ label, val, highlight = "text-slate-900", dark = false }) {
+function Metric({ label, val, highlight = "text-slate-900", accent = false }) {
   return (
-    <div className={`rounded-2xl p-4 ${dark ? "bg-slate-950 text-white ring-1 ring-white/10" : "border border-slate-200/80 bg-slate-50/70"}`}>
-      <p className={`text-[11px] font-medium ${dark ? "text-slate-400" : "text-slate-500"}`}>{label}</p>
+    <div
+      className={`rounded-2xl p-4 ${
+        accent
+          ? "border border-emerald-200/80 bg-gradient-to-br from-emerald-50/80 to-white shadow-xs"
+          : "glass-pill"
+      }`}
+    >
+      <p className="text-[11px] font-medium text-slate-500">{label}</p>
       <p className={`mt-1 text-xl font-black tabular-nums ${highlight}`}>{val}</p>
     </div>
   );

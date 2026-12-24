@@ -100,7 +100,7 @@ export default function ProductIqDashboardPage() {
 
           {/* Status Distribution + Activity Timeline */}
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-4">
+            <div className="glass-panel p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-extrabold tracking-tight text-slate-900">Product Pipeline Distribution</h3>
                 <span className="text-[11px] font-medium text-slate-400">Lifecycle Funnel</span>
@@ -127,7 +127,7 @@ export default function ProductIqDashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-4">
+            <div className="glass-panel p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-extrabold tracking-tight text-slate-900">Recent Research Activity</h3>
                 <Link to="/productiq/products" className="text-xs font-semibold text-orange-600 hover:text-orange-700">
@@ -185,7 +185,7 @@ export default function ProductIqDashboardPage() {
                   type="button"
                   onClick={handleLoadDemo}
                   disabled={demoBusy}
-                  className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600"
+                  className="btn-shimmer rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-105"
                 >
                   {demoBusy ? "Loading Sample…" : "Load 1-Click Sample Products"}
                 </button>
@@ -200,7 +200,7 @@ export default function ProductIqDashboardPage() {
           </div>
 
           {/* Zero Paid API Architecture Banner */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+          <div className="glass-panel p-4 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
             <div>
               <strong>Active Data Mode (₹0 Paid APIs):</strong>{" "}
               {(data?.providers || []).map((pr) => pr.displayName).join(", ")}
@@ -218,16 +218,16 @@ export default function ProductIqDashboardPage() {
 function KpiCard({ label, value, sub, highlight = false, accent = "bg-orange-500" }) {
   if (highlight) {
     return (
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-5 text-white shadow-[0_12px_30px_rgba(15,23,42,0.16)] ring-1 ring-white/10">
-        <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-orange-500/20 blur-xl" />
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="mt-2 text-3xl font-black tabular-nums text-orange-400">{value}</p>
-        <p className="mt-1 text-[11px] text-slate-400">{sub}</p>
+      <div className="glass-spotlight-card relative overflow-hidden p-5 text-slate-900">
+        <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-orange-400/20 blur-xl" />
+        <p className="text-[11px] font-bold uppercase tracking-wider text-orange-700">{label}</p>
+        <p className="mt-2 text-3xl font-black tabular-nums text-orange-600">{value}</p>
+        <p className="mt-1 text-[11px] text-slate-600">{sub}</p>
       </div>
     );
   }
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
+    <div className="glass-panel relative overflow-hidden p-5">
       <span className={`absolute inset-x-0 top-0 h-1 ${accent}`} />
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
       <p className="mt-2 text-3xl font-black tabular-nums text-slate-900">{value}</p>

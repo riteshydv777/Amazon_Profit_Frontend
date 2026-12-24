@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import Navbar from "../../../components/Navbar";
 
 const NAV_GROUPS = [
   {
@@ -33,7 +31,7 @@ const NAV_GROUPS = [
 ];
 
 function NavIcon({ name, active }) {
-  const cls = `h-4 w-4 shrink-0 ${active ? "text-white" : "text-slate-400 group-hover:text-orange-400"}`;
+  const cls = `h-4 w-4 shrink-0 ${active ? "text-white" : "text-orange-500/80 group-hover:text-orange-600"}`;
   switch (name) {
     case "dashboard":
       return (
@@ -131,133 +129,82 @@ function NavIcon({ name, active }) {
   }
 }
 
-export default function ProductIqLayout({ title, subtitle, actions, breadcrumb = "ProductIQ Intelligence", children }) {
+export default function ProductIqLayout({
+  title,
+  subtitle,
+  actions,
+  breadcrumb = "ProductIQ Intelligence",
+  showSubNav = true,
+  children,
+}) {
   const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isProductIqRoute = location.pathname.startsWith("/productiq");
 
   const isActive = (item) => {
     if (item.exact) return location.pathname === item.to;
     return location.pathname.startsWith(item.to);
   };
 
+  const allSubModules = NAV_GROUPS.flatMap((g) => g.items);
+
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(251,146,60,0.10),_transparent_45%),linear-gradient(to_bottom_right,_#FAF8F5,_#F6F3ED)] text-slate-900 flex flex-col">
-      <Navbar />
-
-      <div className="mx-auto w-full max-w-[1520px] flex-1 px-3 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
-        {/* Mobile Sidebar Toggle */}
-        <div className="lg:hidden flex items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-950 px-4 py-3 text-white shadow-md">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 text-xs font-black">
-              IQ
-            </span>
-            <span className="text-sm font-bold tracking-tight">ProductIQ Suite</span>
+    <div className="space-y-5">
+      {/* ProductIQ Internal Sub-Navigation — strictly scoped to /productiq* routes */}
+      {showSubNav && isProductIqRoute && (
+        <div className="glass-panel flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+          <div className="flex flex-wrap items-center gap-1">
+            {allSubModules.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                    active
+                      ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs shadow-orange-500/20"
+                      : "text-slate-700 hover:bg-white/80 hover:text-orange-700"
+                  }`}
+                >
+                  <NavIcon name={item.icon} active={active} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </div>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((v) => !v)}
-            className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-orange-300 hover:bg-white/15"
+          <Link
+            to="/ritron"
+            className="btn-shimmer inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:brightness-105 transition shrink-0"
           >
-            {sidebarOpen ? "Close Menu" : "Menu (12 Modules)"}
-          </button>
+            <span>✨ Ask RITRON AI</span>
+          </Link>
         </div>
+      )}
 
-        {/* Left Dark-Slate Executive Sidebar */}
-        <aside className={`${sidebarOpen ? "block" : "hidden"} lg:block w-full lg:w-[270px] shrink-0`}>
-          <div className="sticky top-20 rounded-3xl bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 p-4 text-white shadow-[0_20px_50px_rgba(15,23,42,0.18)] ring-1 ring-white/10 space-y-5">
-            {/* Brand Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
-              <div className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-orange-500/20 blur-xl" />
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-sm font-black text-white shadow-md shadow-orange-500/30">
-                  IQ
-                </div>
-                <div>
-                  <h2 className="text-base font-extrabold tracking-tight text-white">ProductIQ</h2>
-                  <p className="text-[11px] font-medium text-orange-300/90">Amazon Research Suite</p>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400 border-t border-white/10 pt-2.5">
-                <span>Discover → Validate → Launch</span>
-                <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  ₹0 Mode
-                </span>
-              </div>
+      {/* Main Workspace */}
+      <main className="flex-1 min-w-0 space-y-6">
+        {(title || actions) && (
+          <div className="glass-panel-elevated relative overflow-hidden p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-orange-200/40 blur-2xl" />
+            <div className="relative space-y-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-700 ring-1 ring-orange-200/80">
+                <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
+                {breadcrumb}
+              </span>
+              {title && (
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                  {title}
+                </h1>
+              )}
+              {subtitle && (
+                <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">{subtitle}</p>
+              )}
             </div>
-
-            {/* Grouped Navigation */}
-            <nav className="space-y-4">
-              {NAV_GROUPS.map((group) => (
-                <div key={group.heading} className="space-y-1">
-                  <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                    {group.heading}
-                  </p>
-                  {group.items.map((item) => {
-                    const active = isActive(item);
-                    return (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        onClick={() => setSidebarOpen(false)}
-                        className={`group flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all ${
-                          active
-                            ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold shadow-md shadow-orange-500/25"
-                            : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
-                        }`}
-                      >
-                        <NavIcon name={item.icon} active={active} />
-                        <span className="truncate">{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ))}
-            </nav>
-
-            <div className="border-t border-white/10 pt-3 space-y-2">
-              <Link
-                to="/ritron"
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-orange-500/25 hover:from-orange-600 hover:to-amber-600 transition"
-              >
-                <span>✨ Ask RITRON AI</span>
-              </Link>
-              <Link
-                to="/dashboard"
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-3 py-2 text-xs font-semibold text-slate-200 ring-1 ring-white/10 hover:bg-white/10 transition"
-              >
-                <span>← Back to Seller Suite</span>
-              </Link>
-            </div>
+            {actions && <div className="relative flex flex-wrap items-center gap-2.5">{actions}</div>}
           </div>
-        </aside>
+        )}
 
-        {/* Main Workspace */}
-        <main className="flex-1 min-w-0 space-y-6">
-          {(title || actions) && (
-            <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 backdrop-blur-sm p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] flex flex-wrap items-center justify-between gap-4">
-              <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-orange-100/60 blur-2xl" />
-              <div className="relative space-y-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-700 ring-1 ring-orange-200/80">
-                  <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
-                  {breadcrumb}
-                </span>
-                {title && (
-                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
-                    {title}
-                  </h1>
-                )}
-                {subtitle && (
-                  <p className="text-xs sm:text-sm text-slate-500 max-w-3xl">{subtitle}</p>
-                )}
-              </div>
-              {actions && <div className="relative flex flex-wrap items-center gap-2.5">{actions}</div>}
-            </div>
-          )}
-
-          {children}
-        </main>
-      </div>
+        {children}
+      </main>
     </div>
   );
 }

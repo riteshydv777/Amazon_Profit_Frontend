@@ -15,7 +15,7 @@ export default function ProductCard({ product }) {
       : "bg-rose-50 text-rose-700 ring-rose-300";
 
   return (
-    <div className="group rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_4px_20px_rgba(15,23,42,0.03)] hover:border-orange-300 hover:shadow-[0_14px_34px_rgba(234,88,12,0.10)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-4">
+    <div className="glass-panel group p-5 hover:border-orange-300 hover:shadow-[0_14px_34px_rgba(234,88,12,0.10)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-4">
       <div className="space-y-3.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -85,7 +85,7 @@ export default function ProductCard({ product }) {
         </span>
         <Link
           to={`/productiq/products/${product.id}`}
-          className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white group-hover:bg-orange-600 transition"
+          className="btn-shimmer inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs hover:brightness-105 transition"
         >
           Open →
         </Link>

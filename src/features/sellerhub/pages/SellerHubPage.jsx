@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import Navbar from "../../../components/Navbar";
-import SellerHubSidebar from "../components/SellerHubSidebar";
 import PostComposer from "../components/PostComposer";
 import CommunityPostCard from "../components/CommunityPostCard";
 import PostDetailModal from "../components/PostDetailModal";
@@ -37,7 +35,6 @@ const FEED_CATEGORIES = [
 ];
 
 export default function SellerHubPage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("feed"); // feed | updates | trending
   const [feedSort, setFeedSort] = useState("latest"); // latest | saved
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -287,17 +284,7 @@ export default function SellerHubPage() {
   };
 
   return (
-    <div className="ritron-ambient-canvas relative min-h-screen flex flex-col text-slate-900 overflow-x-hidden">
-      {/* Flowing Golden Amber & Sky-Pearl Silk Light Waves Behind Frosted Glass Panels */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-24 left-[8%] h-[520px] w-[620px] rounded-full bg-gradient-to-br from-orange-400/35 via-amber-300/30 to-transparent blur-3xl" />
-        <div className="absolute -top-16 right-[4%] h-[480px] w-[560px] rounded-full bg-gradient-to-bl from-sky-300/40 via-amber-200/20 to-transparent blur-3xl" />
-        <div className="absolute top-[36%] left-[32%] h-[440px] w-[560px] rounded-full bg-gradient-to-tr from-amber-300/35 via-orange-300/25 to-transparent blur-3xl" />
-        <div className="absolute -bottom-28 right-[8%] h-[500px] w-[640px] rounded-full bg-gradient-to-tl from-orange-400/40 via-amber-200/30 to-transparent blur-3xl" />
-      </div>
-
-      <Navbar sidebarMode />
-
+    <div className="space-y-4">
       {toast && (
         <div
           className={`fixed bottom-5 right-5 z-50 rounded-xl px-4 py-2.5 text-xs font-bold shadow-lg text-white ${
@@ -308,22 +295,8 @@ export default function SellerHubPage() {
         </div>
       )}
 
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-3 sm:px-5 lg:px-6 py-4 sm:py-5 flex gap-5">
-        <SellerHubSidebar mobileOpen={sidebarOpen} onCloseMobile={() => setSidebarOpen(false)} />
-
+      <div className="w-full space-y-4">
         <div className="flex-1 min-w-0 space-y-4">
-          {/* Mobile Navigation Bar */}
-          <div className="flex lg:hidden items-center justify-between glass-panel px-4 py-2.5">
-            <span className="text-xs font-bold text-orange-700">Seller Hub Navigation</span>
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="glass-pill rounded-lg px-3 py-1 text-xs font-semibold text-orange-700"
-            >
-              Menu ☰
-            </button>
-          </div>
-
           {/* Seller Hub Header Bar */}
           <header className="glass-panel-elevated p-4 sm:p-5 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">

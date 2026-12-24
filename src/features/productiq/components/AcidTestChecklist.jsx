@@ -16,10 +16,10 @@ export default function AcidTestChecklist({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] flex flex-wrap items-center justify-between gap-4">
+      <div className="glass-panel p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-orange-400">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
                 <path d="M12 3 4 6.5v5.5c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6.5L12 3Z" />
                 <path d="m9 12 2 2 4-4" />
@@ -133,11 +133,11 @@ export default function AcidTestChecklist({
                   </div>
 
                   {isOpen && (
-                    <div className="mt-3 rounded-xl border border-slate-200/80 bg-slate-950 p-4 text-xs overflow-x-auto">
+                    <div className="mt-3 rounded-xl border border-orange-200/80 bg-orange-50/50 p-4 text-xs overflow-x-auto">
                       {evidence.length === 0 ? (
-                        <p className="text-slate-400">No supporting records matched.</p>
+                        <p className="text-slate-500">No supporting records matched.</p>
                       ) : (
-                        <pre className="whitespace-pre-wrap text-[11px] text-emerald-300 font-mono">
+                        <pre className="whitespace-pre-wrap text-[11px] text-slate-800 font-mono">
                           {JSON.stringify(evidence, null, 2)}
                         </pre>
                       )}

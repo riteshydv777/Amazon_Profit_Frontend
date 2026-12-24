@@ -9,11 +9,14 @@ import AcidTestChecklist from "../components/AcidTestChecklist";
 import SupplierComparison from "../components/SupplierComparison";
 import ProfitabilitySummary from "../components/ProfitabilitySummary";
 import ProductScoreCard from "../components/ProductScoreCard";
+import ProductIntelligenceOverview from "../components/ProductIntelligenceOverview";
+import ReviewAndDiffPanel from "../components/ReviewAndDiffPanel";
 import {
   addCompetitor,
   addNote,
   addProductKeyword,
   addSupplier,
+  analyzeProductIntelligence,
   calculateOpportunityScore,
   deleteCompetitor,
   deleteNote,
@@ -31,6 +34,7 @@ import {
   getMarketResearch,
   getNotes,
   getProduct,
+  getProductIntelligence,
   getProductKeywords,
   getProductProfitability,
   getSuppliers,
@@ -57,14 +61,15 @@ import {
 } from "../utils/productIqHelpers";
 
 const TABS = [
-  { id: "overview", label: "Overview" },
+  { id: "overview", label: "Intelligence Overview" },
   { id: "market", label: "Market Research" },
   { id: "competitors", label: "Competitors" },
+  { id: "reviews", label: "Reviews & Differentiation" },
   { id: "keywords", label: "Keywords" },
   { id: "acid-test", label: "Acid Test" },
   { id: "suppliers", label: "Suppliers" },
-  { id: "profitability", label: "Profitability" },
-  { id: "reports", label: "Reports" },
+  { id: "profitability", label: "Profitability & Pricing" },
+  { id: "reports", label: "Executive Reports" },
   { id: "notes", label: "Notes & History" },
 ];
 
@@ -167,6 +172,7 @@ export default function ProductDetailPage() {
   const [reports, setReports] = useState([]);
   const [compPasteText, setCompPasteText] = useState("");
   const [kwPasteText, setKwPasteText] = useState("");
+  const [intelligence, setIntelligence] = useState(null);
 
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
@@ -193,7 +199,7 @@ export default function ProductDetailPage() {
   }, [id]);
 
   const loadAllSections = useCallback(async () => {
-    const [mr, comp, kws, acid, acidHist, sups, prof, sc, decs, nts, hist, reps] =
+    const [mr, comp, kws, acid, acidHist, sups, prof, sc, decs, nts, hist, reps, intel] =
       await Promise.all([
         getMarketResearch(id),
         getCompetitors(id),
@@ -207,6 +213,7 @@ export default function ProductDetailPage() {
         getNotes(id),
         getHistory(id),
         listReports(),
+        getProductIntelligence(id),
       ]);
     setMarketData(mr);
     setCompData(comp);
@@ -223,6 +230,7 @@ export default function ProductDetailPage() {
     setNotes(nts || []);
     setHistory(hist || []);
     setReports((reps || []).filter((r) => String(r.productId) === String(id)));
+    setIntelligence(intel || comp?.intelligenceSummary || null);
   }, [id]);
 
   useEffect(() => {
@@ -463,51 +471,51 @@ export default function ProductDetailPage() {
         </div>
       )}
 
-      {/* Executive Quick-Stats Strip */}
-      <div className="grid gap-3 grid-cols-2 sm:grid-cols-5 rounded-3xl bg-slate-950 p-4 text-white shadow-md ring-1 ring-white/10 text-xs">
-        <div className="rounded-2xl bg-white/[0.05] px-3.5 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Target Price</p>
-          <p className="mt-0.5 text-base font-extrabold tabular-nums text-white">
+      {/* Executive Quick-Stats Strip (RITRON Light Glassmorphism) */}
+      <div className="glass-panel-elevated grid gap-3 grid-cols-2 sm:grid-cols-5 p-4 text-slate-900 text-xs">
+        <div className="glass-pill rounded-2xl px-3.5 py-2.5">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Target Price</p>
+          <p className="mt-0.5 text-base font-extrabold tabular-nums text-slate-900">
             {product.sellingPrice != null ? `₹${product.sellingPrice}` : "—"}
           </p>
         </div>
-        <div className="rounded-2xl bg-white/[0.05] px-3.5 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Est. Margin</p>
-          <p className="mt-0.5 text-base font-extrabold tabular-nums text-emerald-400">
+        <div className="glass-pill rounded-2xl px-3.5 py-2.5">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Est. Margin</p>
+          <p className="mt-0.5 text-base font-extrabold tabular-nums text-emerald-700">
             {profitability?.available ? `${profitability.profitMarginPct}%` : "—"}
           </p>
         </div>
-        <div className="rounded-2xl bg-white/[0.05] px-3.5 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Est. Net Profit</p>
-          <p className="mt-0.5 text-base font-extrabold tabular-nums text-emerald-300">
+        <div className="glass-pill rounded-2xl px-3.5 py-2.5">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Est. Net Profit</p>
+          <p className="mt-0.5 text-base font-extrabold tabular-nums text-emerald-700">
             {profitability?.available ? `₹${profitability.netProfit}` : "—"}
           </p>
         </div>
-        <div className="rounded-2xl bg-white/[0.05] px-3.5 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Acid Test</p>
+        <div className="glass-pill rounded-2xl px-3.5 py-2.5">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Acid Test</p>
           <div className="mt-1">
-            {acidLatest ? <ResearchStatusBadge status={acidLatest.overallStatus} /> : <span className="text-slate-400">Not run</span>}
+            {acidLatest ? <ResearchStatusBadge status={acidLatest.overallStatus} /> : <span className="text-slate-500">Not run</span>}
           </div>
         </div>
-        <div className="rounded-2xl bg-gradient-to-br from-orange-500/20 to-amber-500/10 ring-1 ring-orange-400/30 px-3.5 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-orange-300">Opportunity Score</p>
-          <p className="mt-0.5 text-base font-black tabular-nums text-orange-400">
+        <div className="glass-spotlight-card rounded-2xl px-3.5 py-2.5">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-orange-700">Opportunity Score</p>
+          <p className="mt-0.5 text-base font-black tabular-nums text-orange-600">
             {score?.totalScore != null ? `${score.totalScore}/100` : "—"}
           </p>
         </div>
       </div>
 
-      {/* 9 Segmented Tabs */}
-      <div className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-xs">
+      {/* 10 Segmented Tabs */}
+      <div className="glass-panel flex flex-wrap gap-1.5 p-1.5">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+            className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
               activeTab === t.id
-                ? "bg-slate-900 text-white shadow-sm"
-                : "text-slate-600 hover:bg-orange-50 hover:text-orange-700"
+                ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm shadow-orange-500/20"
+                : "text-slate-700 hover:bg-white/80 hover:text-orange-700"
             }`}
           >
             {t.label}
@@ -515,11 +523,30 @@ export default function ProductDetailPage() {
         ))}
       </div>
 
-      {/* ==================== TAB 1: OVERVIEW ==================== */}
+      {/* ==================== TAB 1: INTELLIGENCE OVERVIEW ==================== */}
       {activeTab === "overview" && editForm && (
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <form onSubmit={handleSaveOverview} className="rounded-3xl border border-orange-200/80 bg-white p-6 space-y-4 text-xs">
-            <h3 className="text-base font-bold text-slate-900">Product Overview &amp; Specs</h3>
+        <div className="space-y-6">
+          <ProductIntelligenceOverview
+            intelligence={intelligence}
+            score={score}
+            acidLatest={acidLatest}
+            busy={busy}
+            onRunAcidTest={handleRunAcid}
+            onJumpTab={setTab}
+            onRecalculateScore={async () => {
+              setBusy(true);
+              try {
+                await calculateOpportunityScore(id);
+                await refreshAfterMutation("Opportunity score recalculated");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+            <form onSubmit={handleSaveOverview} className="rounded-3xl border border-orange-200/80 bg-white p-6 space-y-4 text-xs">
+              <h3 className="text-base font-bold text-slate-900">Product Specifications &amp; Targets</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="block font-medium text-slate-700 mb-1">Product Name</label>
@@ -605,6 +632,7 @@ export default function ProductDetailPage() {
               }
             }}
           />
+          </div>
         </div>
       )}
 
@@ -812,6 +840,7 @@ export default function ProductDetailPage() {
           <CompetitorTable
             competitors={compData.competitors || []}
             summary={compData.summary}
+            intelligence={intelligence || compData?.intelligenceSummary}
             marketplace={product.marketplace}
             onDelete={async (cid) => {
               await deleteCompetitor(cid);
@@ -819,6 +848,27 @@ export default function ProductDetailPage() {
             }}
           />
         </div>
+      )}
+
+      {/* ==================== TAB 4: REVIEWS & DIFFERENTIATION ==================== */}
+      {activeTab === "reviews" && (
+        <ReviewAndDiffPanel
+          intelligence={intelligence || compData?.intelligenceSummary}
+          busy={busy}
+          onAnalyzeReviews={async (payload) => {
+            setBusy(true);
+            try {
+              const res = await analyzeProductIntelligence(id, payload);
+              setIntelligence(res);
+              await loadCore();
+              notify("success", "Review & differentiation intelligence saved & updated");
+            } catch (err) {
+              notify("error", err.response?.data?.message || "Failed to analyze reviews");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        />
       )}
 
       {/* ==================== TAB 4: KEYWORDS ==================== */}
@@ -1028,17 +1078,21 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          <ProfitabilitySummary profitability={profitability} marketplace={product.marketplace} />
+          <ProfitabilitySummary
+            profitability={profitability}
+            pricingIntelligence={(intelligence || compData?.intelligenceSummary)?.pricingIntelligence}
+            marketplace={product.marketplace}
+          />
         </div>
       )}
 
-      {/* ==================== TAB 8: REPORTS ==================== */}
+      {/* ==================== TAB 9: EXECUTIVE REPORTS ==================== */}
       {activeTab === "reports" && (
         <div className="rounded-3xl border border-orange-200/80 bg-white p-6 space-y-5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Generate Product Research Report</h3>
-              <p className="text-slate-500">Exports complete product snapshot, Acid Test, suppliers, profitability, score, and data sources.</p>
+              <h3 className="text-base font-bold text-slate-900">Generate Executive Product Research Report (V2)</h3>
+              <p className="text-slate-500">Multi-section investor/partner-ready report covering all 10 verified intelligence pillars.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {["PDF", "EXCEL", "CSV"].map((fmt) => (
@@ -1053,6 +1107,25 @@ export default function ProductDetailPage() {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              "1. Executive Summary",
+              "2. Market Research",
+              "3. Competitor Intelligence",
+              "4. Review Intelligence",
+              "5. Pricing & Profitability",
+              "6. Supplier Analysis",
+              "7. 8-Point ACID Test",
+              "8. Product Differentiation",
+              "9. Risk Assessment",
+              "10. Final Action Plan",
+            ].map((sec) => (
+              <div key={sec} className="rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 font-semibold text-slate-700">
+                {sec}
+              </div>
+            ))}
           </div>
 
           <div className="divide-y divide-slate-100">

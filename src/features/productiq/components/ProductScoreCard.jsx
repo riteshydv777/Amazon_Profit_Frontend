@@ -18,7 +18,7 @@ export default function ProductScoreCard({ score, onRecalculate, loading }) {
   const ringColor = total >= 70 ? "#10b981" : total >= 45 ? "#f59e0b" : "#f43f5e";
 
   return (
-    <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-5">
+    <div className="glass-panel p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-extrabold tracking-tight text-slate-900">
@@ -46,8 +46,8 @@ export default function ProductScoreCard({ score, onRecalculate, loading }) {
         </div>
       ) : (
         <>
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-5 text-white ring-1 ring-white/10">
-            <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-orange-500/15 blur-2xl" />
+          <div className="glass-spotlight-card relative overflow-hidden p-5 text-slate-900">
+            <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-orange-400/20 blur-2xl" />
             <div className="relative grid gap-5 sm:grid-cols-[auto_1fr_1fr] items-center">
               {/* SVG Radial Gauge */}
               <div className="relative flex h-24 w-24 items-center justify-center mx-auto sm:mx-0">
@@ -57,7 +57,7 @@ export default function ProductScoreCard({ score, onRecalculate, loading }) {
                     cy="48"
                     r={radius}
                     fill="none"
-                    stroke="rgba(255,255,255,0.1)"
+                    stroke="rgba(251,146,60,0.22)"
                     strokeWidth="8"
                   />
                   <circle
@@ -74,30 +74,29 @@ export default function ProductScoreCard({ score, onRecalculate, loading }) {
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-2xl font-black tabular-nums leading-none text-white">
+                  <span className="text-2xl font-black tabular-nums leading-none text-slate-900">
                     {Math.round(total)}
                   </span>
-                  <span className="text-[10px] font-medium text-slate-400 mt-0.5">/ 100</span>
+                  <span className="text-[10px] font-medium text-slate-500 mt-0.5">/ 100</span>
                 </div>
               </div>
 
               {/* System Recommendation */}
               <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Decision Signal
                 </p>
                 <ResearchStatusBadge status={score.recommendation} />
-                <p className="text-[11px] leading-relaxed text-slate-300">
+                <p className="text-[11px] leading-relaxed text-slate-600">
                   {score.recommendationReason}
                 </p>
               </div>
 
               {/* Completeness & Confidence */}
-              <div className="rounded-xl bg-white/[0.06] p-3.5 ring-1 ring-white/10">
+              <div className="glass-pill rounded-xl p-3.5">
                 <ConfidenceIndicator
                   level={score.confidenceLevel}
                   completenessPct={score.researchCompletenessPct}
-                  dark
                 />
               </div>
             </div>

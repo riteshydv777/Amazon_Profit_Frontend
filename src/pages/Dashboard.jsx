@@ -4,7 +4,6 @@ import { getToken, logout, getUserAccess } from "../utils/auth";
 import { fetchCurrentUser } from "../api/auth";
 import axios from "axios";
 import DetailedProfitReport from "./DetailedProfitReport";
-import DashboardNavbar from "../components/DashboardNavbar";
 import ComingSoonModal from "../components/ComingSoonModal";
 import {
   ChartBarIcon,
@@ -26,7 +25,7 @@ import {
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
-export default function Dashboard() {
+export default function Dashboard({ workspaceMode = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -414,14 +413,13 @@ export default function Dashboard() {
   const isInsideTool = selectedTool === "profit-analysis" || step > 0;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(251,146,60,0.10),_transparent_45%),linear-gradient(to_bottom_right,_#FAF8F5,_#F6F3ED)]">
-      <DashboardNavbar />
+    <div className="space-y-6">
       <ComingSoonModal
         module={comingSoonTool}
         onClose={() => setComingSoonTool(null)}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-7">
+      <main className="w-full space-y-7">
         {/* BREADCRUMB / QUICK SWITCH BAR WHEN INSIDE A TOOL OR STEP */}
         {isInsideTool && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200/80 bg-white/90 px-4 py-3 shadow-sm">
@@ -513,7 +511,7 @@ export default function Dashboard() {
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-orange-300/70 bg-white/90 px-3.5 py-1 text-xs font-medium text-orange-800 shadow-sm">
                   <span className="h-2 w-2 rounded-full bg-orange-500"></span>
-                  Seller Command Center
+                  {workspaceMode ? "Seller Workspace — All Active Tools" : "Seller Command Center"}
                 </div>
                 <h1 className="mt-3.5 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-900">
                   Welcome back,{" "}

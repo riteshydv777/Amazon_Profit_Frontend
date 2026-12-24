@@ -12,22 +12,22 @@ export default function SupplierComparison({
   return (
     <div className="space-y-4">
       {recommendedSupplier && (
-        <div className="relative overflow-hidden rounded-3xl border border-emerald-300/80 bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 p-5 text-white text-xs space-y-1.5 shadow-md">
+        <div className="glass-spotlight-card relative overflow-hidden p-5 text-slate-900 text-xs space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-400/30">
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 ring-1 ring-emerald-300/80">
                 Best Overall Value
               </span>
-              <span className="font-extrabold text-sm text-white">
+              <span className="font-extrabold text-sm text-slate-900">
                 {recommendedSupplier.supplierName}
                 {recommendedSupplier.companyName ? ` (${recommendedSupplier.companyName})` : ""}
               </span>
             </div>
-            <span className="rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-extrabold text-slate-950 tabular-nums">
+            <span className="rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-extrabold text-white tabular-nums">
               Landed: {formatMoney(recommendedSupplier.landedCostPerUnit, marketplace)}/unit
             </span>
           </div>
-          <p className="text-slate-300">{recommendationNote}</p>
+          <p className="text-slate-700">{recommendationNote}</p>
         </div>
       )}
 
@@ -98,7 +98,7 @@ export default function SupplierComparison({
                         <button
                           type="button"
                           onClick={() => onSetPrimary(s)}
-                          className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-orange-600 transition"
+                          className="rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 py-1 text-[11px] font-semibold text-white hover:brightness-105 transition"
                         >
                           Use for Profit
                         </button>

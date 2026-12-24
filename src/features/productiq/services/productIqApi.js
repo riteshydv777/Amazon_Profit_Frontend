@@ -181,3 +181,10 @@ export const pasteKeywords = async (productId, text, dataSource = "Spreadsheet /
   (await api.post(`${BASE}/keywords/paste`, { text, dataSource }, { params: productId ? { productId } : {} })).data;
 
 export const loadDemoWorkspace = async () => (await api.post(`${BASE}/demo/load`)).data;
+
+// Review Pain-Point, Differentiation & Pricing Intelligence
+export const getProductIntelligence = async (productId) =>
+  (await api.get(`${BASE}/products/${productId}/intelligence`)).data;
+
+export const analyzeProductIntelligence = async (productId, payload) =>
+  (await api.post(`${BASE}/products/${productId}/intelligence/analyze`, payload)).data;

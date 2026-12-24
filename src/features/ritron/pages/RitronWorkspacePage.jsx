@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Navbar from "../../../components/Navbar";
 import RitronAvatar from "../components/RitronAvatar";
 import RitronOrb from "../components/RitronOrb";
-import RitronSidebar from "../components/RitronSidebar";
 import RitronDynamicPanel from "../components/RitronDynamicPanel";
 import FloatingProductCard from "../components/FloatingProductCard";
 import useRitronVoice from "../hooks/useRitronVoice";
@@ -22,8 +20,8 @@ import {
 const STARTER_PROMPTS = [
   "Which product is generating losses?",
   "Show my most profitable product.",
-  "Analyse my top-selling product.",
-  "Compare my top 2 products",
+  "Analyse my advertising performance and TACoS",
+  "Analyse my inventory risk, fulfillment split, and high-return SKUs",
 ];
 
 function formatInr(v) {
@@ -83,7 +81,6 @@ function SeverityIcon({ severity }) {
 }
 
 export default function RitronWorkspacePage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showQuickPrompts, setShowQuickPrompts] = useState(false);
   const [businessContext, setBusinessContext] = useState(null);
@@ -334,86 +331,10 @@ export default function RitronWorkspacePage() {
   const hasSpotlight = Boolean(floatingSpotlight?.products?.length);
 
   return (
-    <div className="ritron-ambient-canvas relative min-h-screen flex flex-col text-slate-900 overflow-x-hidden">
-      {/* Flowing Golden Amber & Sky-Pearl Silk Light Waves Behind Frosted Glass Panels */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-24 left-[8%] h-[520px] w-[620px] rounded-full bg-gradient-to-br from-orange-400/35 via-amber-300/30 to-transparent blur-3xl" />
-        <div className="absolute -top-16 right-[4%] h-[480px] w-[560px] rounded-full bg-gradient-to-bl from-sky-300/40 via-amber-200/20 to-transparent blur-3xl" />
-        <div className="absolute top-[36%] left-[32%] h-[440px] w-[560px] rounded-full bg-gradient-to-tr from-amber-300/35 via-orange-300/25 to-transparent blur-3xl" />
-        <div className="absolute -bottom-28 right-[8%] h-[500px] w-[640px] rounded-full bg-gradient-to-tl from-orange-400/40 via-amber-200/30 to-transparent blur-3xl" />
-        <svg
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full opacity-55"
-        >
-          <defs>
-            <linearGradient id="ritronSilkGold" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FB923C" stopOpacity="0.24" />
-              <stop offset="50%" stopColor="#FBBF24" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.22" />
-            </linearGradient>
-            <linearGradient id="ritronSilkRibbon" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#F97316" stopOpacity="0.20" />
-              <stop offset="60%" stopColor="#FDE68A" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.12" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M-60,640 C260,480 560,760 920,560 C1180,415 1330,490 1520,380 L1520,940 L-60,940 Z"
-            fill="url(#ritronSilkGold)"
-          />
-          <path
-            d="M-40,220 C320,380 680,80 1060,260 C1280,365 1380,290 1500,210"
-            fill="none"
-            stroke="url(#ritronSilkRibbon)"
-            strokeWidth="56"
-            strokeLinecap="round"
-          />
-          <path
-            d="M120,860 C460,660 820,810 1480,580"
-            fill="none"
-            stroke="rgba(255,255,255,0.45)"
-            strokeWidth="22"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
-
-      <Navbar sidebarMode />
-
-      <div className="relative z-10 mx-auto w-full max-w-[1520px] flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-5">
-        {/* Mobile Sidebar Toggle Bar */}
-        <div className="xl:hidden mb-4 flex items-center justify-between glass-panel px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <RitronAvatar size="sm" state={avatarState} />
-            <div>
-              <div className="flex items-center gap-1.5">
-                <p className="text-sm font-extrabold text-slate-900">RITRON AI</p>
-                <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[9px] font-bold uppercase text-white">
-                  Live Agent
-                </span>
-              </div>
-              <p className="text-[11px] text-orange-700 font-medium">Your Intelligent Business Partner</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((v) => !v)}
-            className="glass-pill rounded-xl px-3 py-1.5 text-xs font-semibold text-orange-700"
-          >
-            {sidebarOpen ? "Close Menu" : "Navigation"}
-          </button>
-        </div>
-
-        <div className="flex flex-col xl:flex-row gap-5 items-start">
-          <RitronSidebar
-            mobileOpen={sidebarOpen}
-            onCloseMobile={() => setSidebarOpen(false)}
-            onQuickQuery={(q) => handleSend(q, "TEXT")}
-          />
-
-          {/* MAIN WORKSPACE SPLIT: LEFT = HOLOGRAPHIC AI AGENT + CHAT | RIGHT = GREETING + KPI + ALERTS + SPOTLIGHT */}
-          <main className="flex-1 w-full min-w-0 grid gap-4 lg:grid-cols-12 items-start">
+    <div className="relative w-full text-slate-900">
+      <div className="w-full">
+        {/* MAIN WORKSPACE SPLIT: LEFT = HOLOGRAPHIC AI AGENT + CHAT | RIGHT = GREETING + KPI + ALERTS + SPOTLIGHT */}
+        <main className="flex-1 w-full min-w-0 grid gap-4 lg:grid-cols-12 items-start">
             {/* LEFT PANEL: RITRON LIVE AGENT + HOLOGRAPHIC AVATAR + VOICE + CHAT */}
             <section className="lg:col-span-5 glass-panel-elevated p-3.5 sm:p-4 flex flex-col min-h-[620px] lg:h-[calc(100vh-6.2rem)] lg:max-h-[780px]">
               {/* Top Header Row: Brand Identity + Live Agent Badge + History/New/Settings */}
@@ -1078,7 +999,6 @@ export default function RitronWorkspacePage() {
               </div>
             </div>
           </main>
-        </div>
       </div>
 
       {/* Mobile Responsive Bottom Sheet Overlay for Floating Product Intelligence */}

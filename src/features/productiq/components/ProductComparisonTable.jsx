@@ -58,15 +58,15 @@ export default function ProductComparisonTable({ items = [] }) {
   ];
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-orange-200/80 bg-white shadow-xs">
+    <div className="glass-panel overflow-x-auto">
       <table className="w-full text-left text-xs">
-        <thead className="bg-slate-900 text-white">
+        <thead className="bg-orange-50/85 border-b border-orange-200/70 text-slate-900">
           <tr>
-            <th className="px-4 py-3">Metric</th>
+            <th className="px-4 py-3 font-extrabold">Metric</th>
             {items.map((item) => (
-              <th key={item.productId} className="px-4 py-3 min-w-[180px]">
+              <th key={item.productId} className="px-4 py-3 min-w-[180px] font-extrabold">
                 <div>{item.productName}</div>
-                <div className="text-[11px] font-normal text-slate-300">{item.asin || "No ASIN"}</div>
+                <div className="text-[11px] font-normal text-orange-700">{item.asin || "No ASIN"}</div>
               </th>
             ))}
           </tr>
